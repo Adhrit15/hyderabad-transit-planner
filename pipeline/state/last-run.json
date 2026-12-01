@@ -183,9 +183,9 @@
       "attribution": "© OpenStreetMap contributors",
       "homepage": "https://www.openstreetmap.org/copyright",
       "state": "fresh",
-      "sha": "8bad34e14eb15666e6c986a60872cdda4548cc6436dcc38cd84fe661cb722320",
+      "sha": "e64a9d32effb9db88b92b82b9521025c58acc9e1f85bae94023341eac19c0571",
       "counts": {
-        "places": 8270
+        "places": 8346
       }
     }
   ],
@@ -205,8 +205,8 @@
     "trips": 47862,
     "profiles": 1004,
     "autoPoints": 120,
-    "places": 8270,
+    "places": 8346,
     "bundleBytes": 2869107,
-    "bundleGzipBytes": 525706
+    "bundleGzipBytes": 525707
   }
 }
