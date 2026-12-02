@@ -171,7 +171,7 @@
       "name": "Auto / taxi stands mapped in OpenStreetMap",
       "kind": "overpass",
       "attribution": "© OpenStreetMap contributors",
-      "state": "cached",
+      "state": "fresh",
       "counts": {
         "points": 9
       }
@@ -183,7 +183,7 @@
       "attribution": "© OpenStreetMap contributors",
       "homepage": "https://www.openstreetmap.org/copyright",
       "state": "fresh",
-      "sha": "e64a9d32effb9db88b92b82b9521025c58acc9e1f85bae94023341eac19c0571",
+      "sha": "572dfeee74a13df2a1f4e6a24058fd00a5742554485d621436d1fb70ed96e387",
       "counts": {
         "places": 8346
       }
