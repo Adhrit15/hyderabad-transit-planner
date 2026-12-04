@@ -61,3 +61,8 @@ Written by the daily refresh workflow. Newest entries at the bottom.
 ## 2026-12-04
 - osm-auto-stands: fresh → failed
 - osm-places: fresh → last-good
+
+## 2026-12-04
+- osm-auto-stands: failed → fresh
+- osm-hangouts: new source added
+- osm-entertainment-names: new source added

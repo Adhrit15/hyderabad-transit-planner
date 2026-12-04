@@ -171,10 +171,10 @@
       "name": "Auto / taxi stands mapped in OpenStreetMap",
       "kind": "overpass",
       "attribution": "© OpenStreetMap contributors",
-      "state": "failed",
-      "errors": [
-        "Unexpected token '<', \"<?xml vers\"... is not valid JSON"
-      ]
+      "state": "fresh",
+      "counts": {
+        "points": 9
+      }
     },
     {
       "id": "osm-places",
@@ -195,6 +195,30 @@
       "counts": {
         "places": 8346
       }
+    },
+    {
+      "id": "osm-hangouts",
+      "name": "Hangout venues in OpenStreetMap (restaurants, cafes, cinemas, malls, bars, parks, museums…)",
+      "kind": "overpass",
+      "attribution": "© OpenStreetMap contributors",
+      "homepage": "https://www.openstreetmap.org/copyright",
+      "state": "fresh",
+      "sha": "9fe1a5c7fd9511db5f335f78f4a35e8ea8588dea9ab549f0e2eab55f47c1ac7c",
+      "counts": {
+        "elements": 3083
+      }
+    },
+    {
+      "id": "osm-entertainment-names",
+      "name": "Bowling, gaming, go-karting and similar venues found by name in OpenStreetMap",
+      "kind": "overpass",
+      "attribution": "© OpenStreetMap contributors",
+      "homepage": "https://www.openstreetmap.org/copyright",
+      "state": "fresh",
+      "sha": "12a64c57af8841ecd756cd6e37c8cbf2cb31f1c2b14440dde4659df07a2ffae1",
+      "counts": {
+        "elements": 16
+      }
     }
   ],
   "decisions": [
@@ -212,9 +236,11 @@
     "patterns": 6289,
     "trips": 47862,
     "profiles": 1004,
-    "autoPoints": 111,
+    "autoPoints": 120,
     "places": 8346,
-    "bundleBytes": 2868717,
-    "bundleGzipBytes": 525598
+    "venues": 2722,
+    "zones": 167,
+    "bundleBytes": 2869169,
+    "bundleGzipBytes": 525707
   }
 }
