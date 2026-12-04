@@ -22,7 +22,8 @@ search written from scratch in Java, with a step-by-step search visualiser.
 - **Ranked results:** *Fastest*, *Cheapest*, *Fewest changes* and *Least walking*, plus every other non-dominated option.
 - **Honest data:** every estimated time or fare is labelled. The **Data sources** panel shows each feed's freshness, validity dates, repairs and overrides.
 - **Find any place:** 5,100+ stops and stations plus ~8,600 named places from OpenStreetMap (areas, malls, hospitals, colleges, IT parks, landmarks) work instantly, even offline. Live suggestions while you type (Photon) and a full address search (Nominatim) cover the rest, with no API key. You can also click the map or use your location.
-- **Shareable links:** `#plan&f=lat,lon,name&t=…`.
+- **Meet up:** add up to 10 friends' starting points and what you want to do (movie, food by cuisine, café, dessert, mall, bowling and gaming, nightlife, parks, culture). It ranks walkable "hangout zones" by activity match, how much there is to do, and how fair the trip is for everyone (it minimises the slowest person's journey). Share the result with one link.
+- **Shareable links:** `#plan&f=lat,lon,name&t=…` for trips, `#meet&f=…&a=…` for meet-ups.
 
 ## What the data pipeline found (and fixed) in the official feeds
 | Problem in source data | How the pipeline handles it |

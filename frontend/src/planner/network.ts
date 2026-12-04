@@ -115,3 +115,10 @@ export interface DataStatus {
   changes: string[];
   network: { stops: number; routes: number; trips: number; bundleGzipBytes: number };
 }
+
+// One download per page view, shared by the trip planner and the meet-up finder.
+let shared: ReturnType<typeof loadNetwork> | null = null;
+export function sharedNetwork() {
+  if (!shared) shared = loadNetwork().catch((e) => { shared = null; throw e; });
+  return shared;
+}

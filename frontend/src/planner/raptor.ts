@@ -21,9 +21,13 @@ export type Step =
 
 export interface RaptorJourney { rides: number; arrival: number; target: Access; steps: Step[] }
 
-const INF = 2 ** 31 - 1;
+export const INF = 2 ** 31 - 1;
 
-export function raptor(net: Network, q: RaptorQuery): { journeys: RaptorJourney[]; scannedPatterns: number } {
+/**
+ * With no targets the search is ONE-TO-ALL: nothing prunes it, and `best` holds the earliest arrival at every
+ * stop (INF = unreachable within maxRounds). The meet-up finder uses this, one run per friend.
+ */
+export function raptor(net: Network, q: RaptorQuery): { journeys: RaptorJourney[]; scannedPatterns: number; best: Int32Array } {
   const K = q.maxRounds ?? 5;
   const n = net.n;
   const best = new Int32Array(n).fill(INF);
@@ -109,7 +113,7 @@ export function raptor(net: Network, q: RaptorQuery): { journeys: RaptorJourney[
       journeys.push({ rides: k, arrival: bestK.arr, target: targetEgress.get(bestK.stop)!, steps: reconstruct(k, bestK.stop) });
     }
   }
-  return { journeys, scannedPatterns: scanned };
+  return { journeys, scannedPatterns: scanned, best };
 
   function reconstruct(k: number, stop: number): Step[] {
     const steps: Step[] = [];

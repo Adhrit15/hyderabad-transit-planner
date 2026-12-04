@@ -701,3 +701,48 @@ and I verified it against a brute-force Dijkstra on hundreds of random timetable
 * **Re-timing:** rebuilding a trip's stop times from distance and speed when the published times are impossible.
 * **Overpass / Nominatim:** OpenStreetMap's query API and geocoder.
 * **Delta encoding:** storing each number as the difference from the previous one, which makes JSON smaller.
+
+---
+---
+
+# PART 3: Meet-up finder
+
+**What it does.** Up to 10 friends enter where they're starting from and pick activities (movie, food with optional cuisines,
+café, dessert, mall, bowling/gaming, nightlife, parks, culture). The app ranks walkable "hangout zones" and shows, for each one,
+everyone's travel time and mode, the matching venues, and a route link per friend.
+
+**Data (refreshed daily by the pipeline).** Two Overpass queries: venues tagged by type, plus entertainment venues found by
+*strict* name matching ([pipeline/src/hangouts.mjs](pipeline/src/hangouts.mjs)). Name matching had to be strict. In Hyderabad
+"Arcade" usually names a commercial building, "kart" matches "Karthik", and "Wonderla Road" is a road, so roads, apartments and
+ordinary shops are excluded. Cuisines come from OSM's `cuisine` tag (22% of restaurants) or are inferred from the name
+(e.g. "Bawarchi" means biryani), and inferred ones are flagged.
+
+**Zones.** Every venue proposes itself as a centre. Its score is a weighted count of venues within 800 m (cinemas, malls and games
+weigh more than one more restaurant), the variety of activities present, and the number of notable venues (OSM wikidata/brand tags).
+Greedy non-maximum suppression keeps the best centres at least 1.2 km apart, giving 167 distinct zones. Each zone is labelled by its
+suburb and an anchor venue ("Panjagutta, around GVK One").
+
+**Algorithm in the browser** ([frontend/src/planner/meetup.ts](frontend/src/planner/meetup.ts)):
+1. One **one-to-all RAPTOR** run per friend: with no targets, RAPTOR never prunes, and its `best[]` array is that friend's earliest
+   arrival at all 5,139 stops. That costs n runs instead of n × zones runs. Total for 3 friends: about 0.5 s.
+2. A friend's time to a zone is the best of: walking (≤ 2.5 km); transit (earliest arrival at any stop within 800 m, plus the walk);
+   and an auto, if that friend allows it.
+3. Score = 45% activity match + 20% hangout-ness + 35% travel fairness, then × 0.7 for each requested activity with nothing nearby.
+   Fairness = 1 − (0.6 × slowest + 0.4 × mean − 10) / 70: the slowest friend counts most, so one person isn't stuck with a 90-minute trip.
+
+**Honesty rules built into the scoring** (each covered by a test):
+* Restaurants without a cuisine tag count 0.3 towards "I want biryani", and with no confirmed match a zone scores at most 60% for food.
+  (The first version let 13 untagged restaurants add up to "100% biryani"; found while checking the UI with real data.)
+* Malls count as a 50% match for bowling/gaming, labelled "likely, at a mall", because so few gaming venues are mapped.
+* No ratings or reviews: no open source offers them. "Hangout-ness" measures variety and density, not quality.
+
+**Example (real data, Saturday 5 pm).** Miyapur + Secunderabad + Dilsukhnagar, movie + biryani → **Ameerpet** (around Asian Satyam Mall):
+25 / 28 / 30 min by metro or bus, 4 cinemas, Paradise for biryani. Then Panjagutta (PVR at GVK One, Mehfil) and Saifabad.
+
+**Exercises.** (15) Weight friends' times by their mode (a 30-min auto costs more than 30 min on the metro). (16) Add opening
+hours from OSM `opening_hours` and drop zones where the chosen venues are closed. (17) Replace the fixed 800 m radius with
+walking isochrones. (18) Add a "budget" slider using auto and metro fares.
+
+**Interview question 23. How do you find a fair meeting point for n people on a transit network?** Run n one-to-all
+earliest-arrival searches (RAPTOR without targets), evaluate every candidate area by min-max (plus a mean term) over the n
+arrival times, and combine that with how well the area matches what the group wants. It costs O(n · RAPTOR + zones · n), not O(n · zones · RAPTOR).

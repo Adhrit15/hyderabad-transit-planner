@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { loadNetwork, type DataStatus, type Landmark, type Network } from './network';
+import { sharedNetwork, type DataStatus, type Landmark, type Network } from './network';
 import { istNow, planJourneys, type Journey } from './plan';
 import { buildPlaceIndex, type Place } from './places';
 import { PlaceInput } from './PlaceInput';
@@ -40,7 +40,7 @@ export default function PlannerApp() {
   const [showStatus, setShowStatus] = useState(false);
 
   useEffect(() => {
-    loadNetwork().then(({ net, status, landmarks }) => { setNet(net); setStatus(status); setLandmarks(landmarks); })
+    sharedNetwork().then(({ net, status, landmarks }) => { setNet(net); setStatus(status); setLandmarks(landmarks); })
       .catch((e) => setLoadErr(`Could not load the transit data (${e.message}). Run "npm run data" locally, or try again later.`));
   }, []);
   const index = useMemo(() => (net ? buildPlaceIndex(net, landmarks) : []), [net, landmarks]);
