@@ -171,10 +171,10 @@
       "name": "Auto / taxi stands mapped in OpenStreetMap",
       "kind": "overpass",
       "attribution": "© OpenStreetMap contributors",
-      "state": "fresh",
-      "counts": {
-        "points": 9
-      }
+      "state": "failed",
+      "errors": [
+        "Unexpected token '<', \"<?xml vers\"... is not valid JSON"
+      ]
     },
     {
       "id": "osm-places",
@@ -182,7 +182,15 @@
       "kind": "overpass",
       "attribution": "© OpenStreetMap contributors",
       "homepage": "https://www.openstreetmap.org/copyright",
-      "state": "fresh",
+      "rejected": [
+        {
+          "sha": "afa80eb2e0112d3a6e5427d6f0ed402b6cb2c0a25fa648a128cdd04bd08e22ec",
+          "errors": [
+            "Unexpected token '<', \"<?xml vers\"... is not valid JSON"
+          ]
+        }
+      ],
+      "state": "last-good",
       "sha": "572dfeee74a13df2a1f4e6a24058fd00a5742554485d621436d1fb70ed96e387",
       "counts": {
         "places": 8346
@@ -204,9 +212,9 @@
     "patterns": 6289,
     "trips": 47862,
     "profiles": 1004,
-    "autoPoints": 120,
+    "autoPoints": 111,
     "places": 8346,
-    "bundleBytes": 2869107,
-    "bundleGzipBytes": 525707
+    "bundleBytes": 2868717,
+    "bundleGzipBytes": 525598
   }
 }

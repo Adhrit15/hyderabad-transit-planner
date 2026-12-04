@@ -57,3 +57,7 @@ Written by the daily refresh workflow. Newest entries at the bottom.
 ## 2026-12-02
 - osm-auto-stands: cached → fresh
 - osm-places: new data published (version ? → ?)
+
+## 2026-12-04
+- osm-auto-stands: fresh → failed
+- osm-places: fresh → last-good
