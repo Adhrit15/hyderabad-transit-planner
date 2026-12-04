@@ -176,3 +176,34 @@ test('extractPlaces keeps named places, classifies them and merges near-duplicat
   ] });
   assert.deepEqual(rows.map((r) => [r[0], r[3]]), [['Gachibowli', 'area'], ['Inorbit Mall Cyberabad', 'shopping'], ['NIMS', 'hospital']]);
 });
+
+test('classifyVenue: tags, cuisines, and strict name inference', async () => {
+  const { classifyVenue } = await import('../src/hangouts.mjs');
+  assert.deepEqual(classifyVenue({ amenity: 'cinema', name: 'PVR Inorbit' }).acts, ['movie']);
+  const biryani = classifyVenue({ amenity: 'restaurant', name: 'Shah Ghouse Cafe' });
+  assert.ok(biryani.acts.includes('food') && biryani.cuisines.includes('biryani'));
+  assert.deepEqual(classifyVenue({ amenity: 'restaurant', name: 'X', cuisine: 'pizza;italian' }).cuisines, ['pizza_italian']);
+  assert.ok(classifyVenue({ amenity: 'cafe', name: 'Naturals Ice Cream' }).acts.includes('dessert'));
+  const kart = classifyVenue({ leisure: 'sports_centre', name: 'Pitstop - Go Karting' });
+  assert.deepEqual([kart.acts, kart.conf], [['games'], 'name']);
+  // "Arcade" is a commercial building in Hyderabad; roads and ordinary shops are not venues
+  assert.deepEqual(classifyVenue({ building: 'apartments', name: 'Balaji Arcade' }).acts, []);
+  assert.deepEqual(classifyVenue({ highway: 'service', name: 'Wonderla Road' }).acts, []);
+  assert.deepEqual(classifyVenue({ shop: 'stationery', name: 'Lucky Gaming Zone' }).acts, []);
+  assert.deepEqual(classifyVenue({ shop: 'mall', name: 'GVK One' }).acts, ['mall']);
+});
+
+test('buildZones clusters venues, keeps zones apart and labels them by suburb and anchor', async () => {
+  const { buildZones } = await import('../src/hangouts.mjs');
+  const v = (name, lat, lon, acts) => [name, lat, lon, acts, [], 0];
+  const venues = [
+    v('Mall A', 17.4300, 78.4000, ['mall']), v('Cinema A', 17.4305, 78.4004, ['movie']), v('Cafe A', 17.4302, 78.4010, ['cafe']), v('Food A', 17.4298, 78.4002, ['food']),
+    v('Food B', 17.5000, 78.5000, ['food']), v('Food C', 17.5003, 78.5004, ['food']), v('Park B', 17.5001, 78.5006, ['outdoors']),
+  ];
+  const zones = buildZones(venues, [['Big Suburb', 17.431, 78.401, 'suburb'], ['Tiny Lane', 17.4301, 78.4001, 'neighbourhood']]);
+  assert.equal(zones.length, 2);
+  assert.equal(zones[0].name, 'Big Suburb');           // suburb preferred over the closer neighbourhood
+  assert.equal(zones[0].anchor, 'Mall A');             // malls anchor first
+  assert.ok(zones[0].hangout > zones[1].hangout);      // more varied, denser zone ranks higher
+  assert.equal(zones[0].venues.length, 4);
+});

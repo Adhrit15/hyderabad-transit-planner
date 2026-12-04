@@ -70,7 +70,8 @@
       "licence": "ODbL 1.0",
       "attribution": "© OpenStreetMap contributors",
       "trust": 50,
-      "critical": false
+      "critical": false,
+      "retryDelayMs": 20000
     },
     {
       "id": "osm-places",
@@ -87,6 +88,45 @@
       "licence": "ODbL 1.0",
       "attribution": "© OpenStreetMap contributors",
       "trust": 60,
+      "critical": false,
+      "homepage": "https://www.openstreetmap.org/copyright",
+      "retryDelayMs": 20000
+    },
+    {
+      "id": "osm-hangouts",
+      "kind": "overpass",
+      "name": "Hangout venues in OpenStreetMap (restaurants, cafes, cinemas, malls, bars, parks, museums…)",
+      "covers": [
+        "venues"
+      ],
+      "urls": [
+        "https://overpass-api.de/api/interpreter",
+        "https://overpass.kumi.systems/api/interpreter"
+      ],
+      "retryDelayMs": 20000,
+      "query": "[out:json][timeout:180];(nwr[\"amenity\"~\"^(restaurant|cafe|fast_food|food_court|ice_cream|bar|pub|biergarten|nightclub|cinema|theatre|arts_centre)$\"](17.15,78.15,17.70,78.75);nwr[\"leisure\"~\"^(bowling_alley|amusement_arcade|escape_game|trampoline_park|water_park|park|miniature_golf|ice_rink)$\"][\"name\"](17.15,78.15,17.70,78.75);nwr[\"shop\"~\"^(mall|department_store|video_games)$\"](17.15,78.15,17.70,78.75);nwr[\"tourism\"~\"^(attraction|museum|theme_park|zoo|gallery|aquarium)$\"](17.15,78.15,17.70,78.75););out center tags qt;",
+      "licence": "ODbL 1.0",
+      "attribution": "© OpenStreetMap contributors",
+      "trust": 60,
+      "critical": false,
+      "homepage": "https://www.openstreetmap.org/copyright"
+    },
+    {
+      "id": "osm-entertainment-names",
+      "kind": "overpass",
+      "name": "Bowling, gaming, go-karting and similar venues found by name in OpenStreetMap",
+      "covers": [
+        "venues"
+      ],
+      "urls": [
+        "https://overpass-api.de/api/interpreter",
+        "https://overpass.kumi.systems/api/interpreter"
+      ],
+      "retryDelayMs": 20000,
+      "query": "[out:json][timeout:120];nwr[\"name\"~\"bowling|smaaash|timezone|game ?zone|gaming|escape (room|game)|mystery rooms|trampoline|go ?-?karting|gokarting|paintball|laser ?tag|snow ?world|fun ?city|wonderla|amoeba\",i](17.15,78.15,17.70,78.75);out center tags qt;",
+      "licence": "ODbL 1.0",
+      "attribution": "© OpenStreetMap contributors",
+      "trust": 50,
       "critical": false,
       "homepage": "https://www.openstreetmap.org/copyright"
     },
@@ -160,6 +200,16 @@
         "auto-points"
       ],
       "trust": 60,
+      "critical": false
+    },
+    {
+      "id": "community-venues",
+      "kind": "manual",
+      "file": "manual/venues.csv",
+      "covers": [
+        "venues"
+      ],
+      "trust": 70,
       "critical": false
     },
     {

@@ -40,7 +40,8 @@ export async function fetchSource(source, cacheDir, { offline = false, retries =
           return { bytes, sha, url, fetchedAt, fromSnapshot: false, errors };
         } catch (e) {
           errors.push(`${url} (attempt ${attempt + 1}): ${e.message}`);
-          if (attempt < retries) await new Promise((r) => setTimeout(r, 2000 * 2 ** attempt));
+          // Overpass answers "busy" often, so its sources ask for longer waits between attempts.
+          if (attempt < retries) await new Promise((r) => setTimeout(r, (source.retryDelayMs ?? 2000) * 2 ** attempt));
         }
       }
     }

@@ -15,7 +15,8 @@ import { buildNetwork, resolveAttr, selectFeeds } from './merge.mjs';
 import { encodeNetwork } from './bundle.mjs';
 import { parseCsv } from './csv.mjs';
 import { diffStatus } from './status.mjs';
-import { extractPlaces } from './places.mjs';
+import { extractAreas, extractPlaces } from './places.mjs';
+import { ACTIVITIES, CUISINES, buildZones, extractVenues, venuesFromCsv } from './hangouts.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const args = Object.fromEntries(process.argv.slice(2).map((a, i, all) => a.startsWith('--')
@@ -126,9 +127,12 @@ network.stops.id.forEach((id, i) => {
 const placesSrc = manual('osm-places');
 const placesStatus = { id: placesSrc.id, name: placesSrc.name, kind: 'overpass', attribution: placesSrc.attribution, homepage: placesSrc.homepage };
 let places = [];
+let areas = [];
 for (const snap of [await fetchSource(placesSrc, CACHE, { offline, retries: 1 }), loadLastGood(placesSrc.id, CACHE)].filter(Boolean)) {
   try {
-    const list = extractPlaces(JSON.parse(new TextDecoder().decode(snap.bytes)));
+    const placesJson = JSON.parse(new TextDecoder().decode(snap.bytes));
+    const list = extractPlaces(placesJson);
+    areas = extractAreas(placesJson);
     const prev = prevCounts(placesSrc.id)?.places;
     if (list.length < 1000 || (prev && list.length < prev * 0.6)) throw new Error(`only ${list.length} places (previous ${prev ?? 'n/a'})`);
     places = list;
@@ -141,6 +145,32 @@ for (const snap of [await fetchSource(placesSrc, CACHE, { offline, retries: 1 })
 }
 if (!places.length) placesStatus.state = 'failed';
 status.sources.push(placesStatus);
+
+// ---------- 4c. hangout venues + zones for the meet-up finder ------------------------------
+// Two OSM queries (tagged venues, and entertainment venues found by name) plus community-added rows.
+// Not critical: if both fail with no saved copy, the meet-up tab says so and the rest of the site works.
+const venueResponses = [];
+for (const id of ['osm-hangouts', 'osm-entertainment-names']) {
+  const src = manual(id);
+  const st = { id, name: src.name, kind: 'overpass', attribution: src.attribution, homepage: src.homepage };
+  for (const snap of [await fetchSource(src, CACHE, { offline, retries: 2 }), loadLastGood(id, CACHE)].filter(Boolean)) {
+    try {
+      const body = JSON.parse(new TextDecoder().decode(snap.bytes));
+      if (!Array.isArray(body.elements)) throw new Error('not an Overpass JSON response');
+      const prev = prevCounts(id)?.elements;
+      if (prev && body.elements.length < prev * 0.6) throw new Error(`only ${body.elements.length} elements (previous ${prev})`);
+      venueResponses.push(body);
+      if (!snap.lastGood) promoteLastGood(id, CACHE, snap.bytes, { sha: snap.sha, url: snap.url, fetchedAt: snap.fetchedAt });
+      Object.assign(st, { state: snap.lastGood ? 'last-good' : snap.fromSnapshot ? 'cached' : 'fresh', sha: snap.sha, fetchedAt: snap.fetchedAt, counts: { elements: body.elements.length } });
+      break;
+    } catch (e) { st.rejected = [...(st.rejected ?? []), { sha: snap.sha, errors: [e.message] }]; }
+  }
+  if (!st.state) st.state = 'failed';
+  status.sources.push(st);
+}
+const venues = [...extractVenues(...venueResponses), ...venuesFromCsv(readManual('manual/venues.csv'))];
+const zones = venues.length ? buildZones(venues, areas) : [];
+const hangouts = { generatedAt: today.toISOString(), activities: ACTIVITIES, cuisines: Object.keys(CUISINES), venues, zones };
 
 // ---------- 5. write bundle + status -------------------------------------------------------
 if (fatal.length) {
@@ -160,13 +190,14 @@ const json = JSON.stringify(bundle);
 status.network = {
   stops: network.stops.id.length, routes: network.routes.length, patterns: network.patterns.length,
   trips: network.patterns.reduce((a, p) => a + p.t.length, 0), profiles: network.profiles.length,
-  autoPoints: autoPoints.length, places: places.length, bundleBytes: json.length, bundleGzipBytes: gzipSync(json).length,
+  autoPoints: autoPoints.length, places: places.length, venues: venues.length, zones: zones.length, bundleBytes: json.length, bundleGzipBytes: gzipSync(json).length,
 };
 status.changes = diffStatus(previous, status);
 
 mkdirSync(OUT, { recursive: true });
 writeFileSync(join(OUT, 'network.json'), json);
 writeFileSync(join(OUT, 'places.json'), JSON.stringify(places));
+writeFileSync(join(OUT, 'hangouts.json'), JSON.stringify(hangouts));
 writeFileSync(join(OUT, 'status.json'), JSON.stringify(status, null, 2));
 mkdirSync(STATE, { recursive: true });
 writeFileSync(join(STATE, 'last-run.json'), JSON.stringify(stableState(status), null, 2) + '\n');

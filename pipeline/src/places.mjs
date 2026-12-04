@@ -18,6 +18,14 @@ export function placeKind(t) {
 
 const round5 = (x) => Math.round(x * 1e5) / 1e5;
 
+/** Named areas with their OSM place type (suburb, neighbourhood, …), used to label hangout zones. */
+export function extractAreas(overpassJson) {
+  return (overpassJson.elements ?? [])
+    .filter((e) => e.tags?.place && (e.tags['name:en'] || e.tags.name))
+    .map((e) => [(e.tags['name:en'] || e.tags.name).trim(), e.lat ?? e.center?.lat, e.lon ?? e.center?.lon, e.tags.place])
+    .filter((a) => Number.isFinite(a[1]) && Number.isFinite(a[2]));
+}
+
 export function extractPlaces(overpassJson) {
   const out = [];
   const byName = new Map();
