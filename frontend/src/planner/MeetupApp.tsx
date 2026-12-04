@@ -38,7 +38,7 @@ export default function MeetupApp() {
   useEffect(() => {
     Promise.all([sharedNetwork(), loadHangouts()]).then(([{ net, landmarks }, hg]) => {
       setNet(net); setLandmarks(landmarks); setH(hg);
-      if (!hg) setLoadErr('Hangout data is not available yet. It is rebuilt daily; try again later.');
+      if (!hg?.zones?.length) setLoadErr('Hangout spots are not available right now: the map data source was down at the last daily update. Trip planning still works; please try Meet up again tomorrow.');
     }).catch((e) => setLoadErr(`Could not load the data (${e.message}).`));
     // A shared link (#meet&f=…) restores the group.
     const shared = decodeMeetup(window.location.hash);

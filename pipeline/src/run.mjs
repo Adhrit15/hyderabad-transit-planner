@@ -168,9 +168,23 @@ for (const id of ['osm-hangouts', 'osm-entertainment-names']) {
   if (!st.state) st.state = 'failed';
   status.sources.push(st);
 }
-const venues = [...extractVenues(...venueResponses), ...venuesFromCsv(readManual('manual/venues.csv'))];
-const zones = venues.length ? buildZones(venues, areas) : [];
-const hangouts = { generatedAt: today.toISOString(), activities: ACTIVITIES, cuisines: Object.keys(CUISINES), venues, zones };
+let venues = [...extractVenues(...venueResponses), ...venuesFromCsv(readManual('manual/venues.csv'))];
+let zones = venues.length ? buildZones(venues, areas) : [];
+let hangouts = { generatedAt: today.toISOString(), activities: ACTIVITIES, cuisines: Object.keys(CUISINES), venues, zones };
+// Overpass is often overloaded. With no fresh data and no saved snapshot (e.g. a cold CI cache), reuse the copy
+// already published on the live site rather than shipping an empty meet-up tab.
+if (!zones.length && process.env.PUBLISHED_DATA_URL && !offline) {
+  try {
+    const res = await fetch(`${process.env.PUBLISHED_DATA_URL.replace(/\/$/, '')}/hangouts.json`, { signal: AbortSignal.timeout(60_000) });
+    const prev = res.ok ? await res.json() : null;
+    if (prev?.zones?.length) {
+      hangouts = prev; venues = prev.venues; zones = prev.zones;
+      status.decisions.push({ kind: 'fallback', winner: 'published-hangouts', loser: 'osm-hangouts',
+        reason: `venue sources unavailable; kept the copy published on ${prev.generatedAt?.slice(0, 10) ?? 'an earlier day'}` });
+    }
+  } catch (e) { console.warn(`could not reuse the published hangouts.json: ${e.message}`); }
+}
+if (!zones.length) console.warn('WARNING: no hangout zones this run; the meet-up tab will say the data is unavailable');
 
 // ---------- 5. write bundle + status -------------------------------------------------------
 if (fatal.length) {

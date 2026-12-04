@@ -63,7 +63,9 @@ describe('meet-up scoring', () => {
 });
 
 const dataDir = new URL('../../public/data/', import.meta.url);
-const ready = existsSync(new URL('network.json', dataDir)) && existsSync(new URL('hangouts.json', dataDir));
+// Needs both files AND at least one zone: a run where every venue source was down produces an empty hangouts.json.
+const ready = existsSync(new URL('network.json', dataDir)) && existsSync(new URL('hangouts.json', dataDir))
+  && JSON.parse(readFileSync(new URL('hangouts.json', dataDir), 'utf8')).zones?.length > 0;
 describe.runIf(ready)('meet-up on the real network', () => {
   const net = ready ? decodeNetwork(JSON.parse(readFileSync(new URL('network.json', dataDir), 'utf8'))) : (null as unknown as Network);
   const h: Hangouts = ready ? JSON.parse(readFileSync(new URL('hangouts.json', dataDir), 'utf8')) : (null as unknown as Hangouts);
