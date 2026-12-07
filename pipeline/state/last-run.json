@@ -183,9 +183,9 @@
       "attribution": "© OpenStreetMap contributors",
       "homepage": "https://www.openstreetmap.org/copyright",
       "state": "fresh",
-      "sha": "62206a2dfec74a2704462ca656f943bfa01fdb262a7b22c9075728c8ab1c68c2",
+      "sha": "acfcfcf8964b2c98680e2540f42a7723db5127f207335d8693967abe38d089b6",
       "counts": {
-        "places": 8351
+        "places": 8353
       }
     },
     {
@@ -195,7 +195,7 @@
       "attribution": "© OpenStreetMap contributors",
       "homepage": "https://www.openstreetmap.org/copyright",
       "state": "fresh",
-      "sha": "818ba34ad6670f5c9566ca52e75226c5b915046898bcf02314e193f105fdcb91",
+      "sha": "2fadb720d05579b5d2e8335bd9aae31034bdab692eb4c07953c77634a8c8575a",
       "counts": {
         "elements": 3085
       }
@@ -207,7 +207,7 @@
       "attribution": "© OpenStreetMap contributors",
       "homepage": "https://www.openstreetmap.org/copyright",
       "state": "fresh",
-      "sha": "20a1e2516f01d6b1ed5a78ac2218f185e798822274586f04b7762c4e03dd7bea",
+      "sha": "96da6df341b773961b31cc428f3ffd0bc7228b6285be5ce94b4afec457d22137",
       "counts": {
         "elements": 16
       }
@@ -229,7 +229,7 @@
     "trips": 47862,
     "profiles": 1004,
     "autoPoints": 120,
-    "places": 8351,
+    "places": 8353,
     "venues": 2724,
     "zones": 168,
     "bundleBytes": 2869169,
