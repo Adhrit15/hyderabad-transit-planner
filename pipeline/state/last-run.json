@@ -171,10 +171,10 @@
       "name": "Auto / taxi stands mapped in OpenStreetMap",
       "kind": "overpass",
       "attribution": "© OpenStreetMap contributors",
-      "state": "fresh",
-      "counts": {
-        "points": 9
-      }
+      "state": "failed",
+      "errors": [
+        "Unexpected token '<', \"<?xml vers\"... is not valid JSON"
+      ]
     },
     {
       "id": "osm-places",
@@ -183,9 +183,9 @@
       "attribution": "© OpenStreetMap contributors",
       "homepage": "https://www.openstreetmap.org/copyright",
       "state": "fresh",
-      "sha": "28e5b1d67a5915ab61450c41f16c1361fcc6253b31b844d7ac5ed25e80427f95",
+      "sha": "3c2914d5f3a111260ce9c98f10fa615f2bcebb10be37a0b299752d20d0e60bee",
       "counts": {
-        "places": 8352
+        "places": 8353
       }
     },
     {
@@ -195,7 +195,7 @@
       "attribution": "© OpenStreetMap contributors",
       "homepage": "https://www.openstreetmap.org/copyright",
       "state": "fresh",
-      "sha": "7586b41beab8fed8535048da6157e30639f63aa3e1d1c84de3b380323783cf70",
+      "sha": "932607309715b46063a31c66c2c2cf5fa7bf56fc17c2b8421d105bd9059b0e36",
       "counts": {
         "elements": 3088
       }
@@ -207,7 +207,7 @@
       "attribution": "© OpenStreetMap contributors",
       "homepage": "https://www.openstreetmap.org/copyright",
       "state": "fresh",
-      "sha": "0245b4f9d38243b64a5d74079ee746bee8969da0d74af15a2c99b95f10a91b84",
+      "sha": "5828bafbbffea3935cd96a086f1019d58748d79ef8c5498c82e5b0f538802787",
       "counts": {
         "elements": 16
       }
@@ -228,11 +228,11 @@
     "patterns": 6289,
     "trips": 47862,
     "profiles": 1004,
-    "autoPoints": 120,
-    "places": 8352,
+    "autoPoints": 111,
+    "places": 8353,
     "venues": 2726,
     "zones": 168,
-    "bundleBytes": 2869169,
-    "bundleGzipBytes": 525707
+    "bundleBytes": 2868779,
+    "bundleGzipBytes": 525600
   }
 }
