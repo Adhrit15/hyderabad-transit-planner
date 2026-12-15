@@ -171,10 +171,10 @@
       "name": "Auto / taxi stands mapped in OpenStreetMap",
       "kind": "overpass",
       "attribution": "© OpenStreetMap contributors",
-      "state": "fresh",
-      "counts": {
-        "points": 9
-      }
+      "state": "failed",
+      "errors": [
+        "Unexpected token '<', \"<?xml vers\"... is not valid JSON"
+      ]
     },
     {
       "id": "osm-places",
@@ -182,7 +182,15 @@
       "kind": "overpass",
       "attribution": "© OpenStreetMap contributors",
       "homepage": "https://www.openstreetmap.org/copyright",
-      "state": "fresh",
+      "rejected": [
+        {
+          "sha": "afa80eb2e0112d3a6e5427d6f0ed402b6cb2c0a25fa648a128cdd04bd08e22ec",
+          "errors": [
+            "Unexpected token '<', \"<?xml vers\"... is not valid JSON"
+          ]
+        }
+      ],
+      "state": "last-good",
       "sha": "4410ba0a950362fc0296647cea561299c0e8aa047c96c4ffddb964f366f02923",
       "counts": {
         "places": 8358
@@ -194,7 +202,15 @@
       "kind": "overpass",
       "attribution": "© OpenStreetMap contributors",
       "homepage": "https://www.openstreetmap.org/copyright",
-      "state": "fresh",
+      "rejected": [
+        {
+          "sha": "afa80eb2e0112d3a6e5427d6f0ed402b6cb2c0a25fa648a128cdd04bd08e22ec",
+          "errors": [
+            "Unexpected token '<', \"<?xml vers\"... is not valid JSON"
+          ]
+        }
+      ],
+      "state": "last-good",
       "sha": "33c2724cde8433c39f4432ca6680a700151d9e201749ebf4c8bc14a187f69fd2",
       "counts": {
         "elements": 3097
@@ -206,7 +222,15 @@
       "kind": "overpass",
       "attribution": "© OpenStreetMap contributors",
       "homepage": "https://www.openstreetmap.org/copyright",
-      "state": "fresh",
+      "rejected": [
+        {
+          "sha": "afa80eb2e0112d3a6e5427d6f0ed402b6cb2c0a25fa648a128cdd04bd08e22ec",
+          "errors": [
+            "Unexpected token '<', \"<?xml vers\"... is not valid JSON"
+          ]
+        }
+      ],
+      "state": "last-good",
       "sha": "e9eb652bc8c5f48825fbb4a13609d375a8a70f9a3cc4c18c7369560b551f213f",
       "counts": {
         "elements": 16
@@ -228,11 +252,11 @@
     "patterns": 6289,
     "trips": 47862,
     "profiles": 1004,
-    "autoPoints": 120,
+    "autoPoints": 111,
     "places": 8358,
     "venues": 2735,
     "zones": 169,
-    "bundleBytes": 2869169,
-    "bundleGzipBytes": 525707
+    "bundleBytes": 2868779,
+    "bundleGzipBytes": 525600
   }
 }
