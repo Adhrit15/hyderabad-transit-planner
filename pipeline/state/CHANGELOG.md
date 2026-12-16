@@ -127,3 +127,6 @@ Written by the daily refresh workflow. Newest entries at the bottom.
 - osm-places: fresh → last-good
 - osm-hangouts: fresh → last-good
 - osm-entertainment-names: fresh → last-good
+
+## 2026-12-16
+- no data changes
