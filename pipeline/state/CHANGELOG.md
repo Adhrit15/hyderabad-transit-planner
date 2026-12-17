@@ -130,3 +130,11 @@ Written by the daily refresh workflow. Newest entries at the bottom.
 
 ## 2026-12-16
 - no data changes
+
+## 2026-12-17
+- osm-places: new data published (version ? → ?)
+- osm-places: last-good → fresh
+- osm-hangouts: new data published (version ? → ?)
+- osm-hangouts: last-good → fresh
+- osm-entertainment-names: new data published (version ? → ?)
+- osm-entertainment-names: last-good → fresh

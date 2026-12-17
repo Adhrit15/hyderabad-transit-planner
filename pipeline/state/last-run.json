@@ -182,18 +182,10 @@
       "kind": "overpass",
       "attribution": "© OpenStreetMap contributors",
       "homepage": "https://www.openstreetmap.org/copyright",
-      "rejected": [
-        {
-          "sha": "afa80eb2e0112d3a6e5427d6f0ed402b6cb2c0a25fa648a128cdd04bd08e22ec",
-          "errors": [
-            "Unexpected token '<', \"<?xml vers\"... is not valid JSON"
-          ]
-        }
-      ],
-      "state": "last-good",
-      "sha": "4410ba0a950362fc0296647cea561299c0e8aa047c96c4ffddb964f366f02923",
+      "state": "fresh",
+      "sha": "f30ba80b394c1703ccabe67dd045bf31b418a3eb66e478a1b4a24dbbfde62b1b",
       "counts": {
-        "places": 8358
+        "places": 8473
       }
     },
     {
@@ -202,16 +194,8 @@
       "kind": "overpass",
       "attribution": "© OpenStreetMap contributors",
       "homepage": "https://www.openstreetmap.org/copyright",
-      "rejected": [
-        {
-          "sha": "afa80eb2e0112d3a6e5427d6f0ed402b6cb2c0a25fa648a128cdd04bd08e22ec",
-          "errors": [
-            "Unexpected token '<', \"<?xml vers\"... is not valid JSON"
-          ]
-        }
-      ],
-      "state": "last-good",
-      "sha": "33c2724cde8433c39f4432ca6680a700151d9e201749ebf4c8bc14a187f69fd2",
+      "state": "fresh",
+      "sha": "0d68a09b49bde12b597b8584dac73933b19343d929b1591220b20625e5357f5d",
       "counts": {
         "elements": 3097
       }
@@ -222,16 +206,8 @@
       "kind": "overpass",
       "attribution": "© OpenStreetMap contributors",
       "homepage": "https://www.openstreetmap.org/copyright",
-      "rejected": [
-        {
-          "sha": "afa80eb2e0112d3a6e5427d6f0ed402b6cb2c0a25fa648a128cdd04bd08e22ec",
-          "errors": [
-            "Unexpected token '<', \"<?xml vers\"... is not valid JSON"
-          ]
-        }
-      ],
-      "state": "last-good",
-      "sha": "e9eb652bc8c5f48825fbb4a13609d375a8a70f9a3cc4c18c7369560b551f213f",
+      "state": "fresh",
+      "sha": "56ee938fc8dab16ff7ad0e368eea6fd278b81478f426a851da296b38c0ed9d13",
       "counts": {
         "elements": 16
       }
@@ -253,7 +229,7 @@
     "trips": 47862,
     "profiles": 1004,
     "autoPoints": 111,
-    "places": 8358,
+    "places": 8473,
     "venues": 2735,
     "zones": 169,
     "bundleBytes": 2868779,
