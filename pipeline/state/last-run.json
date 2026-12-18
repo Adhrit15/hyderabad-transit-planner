@@ -171,10 +171,10 @@
       "name": "Auto / taxi stands mapped in OpenStreetMap",
       "kind": "overpass",
       "attribution": "© OpenStreetMap contributors",
-      "state": "failed",
-      "errors": [
-        "Unexpected token '<', \"<?xml vers\"... is not valid JSON"
-      ]
+      "state": "fresh",
+      "counts": {
+        "points": 9
+      }
     },
     {
       "id": "osm-places",
@@ -183,7 +183,7 @@
       "attribution": "© OpenStreetMap contributors",
       "homepage": "https://www.openstreetmap.org/copyright",
       "state": "fresh",
-      "sha": "f30ba80b394c1703ccabe67dd045bf31b418a3eb66e478a1b4a24dbbfde62b1b",
+      "sha": "25304036f84c34f0585dcbd4226d781825b0bccd738dd254e7637f11e6e2e2c8",
       "counts": {
         "places": 8473
       }
@@ -195,9 +195,9 @@
       "attribution": "© OpenStreetMap contributors",
       "homepage": "https://www.openstreetmap.org/copyright",
       "state": "fresh",
-      "sha": "0d68a09b49bde12b597b8584dac73933b19343d929b1591220b20625e5357f5d",
+      "sha": "2e4525089af6e37bae6f450d47877749f3afb37d7923896ab2bb5fc07b371055",
       "counts": {
-        "elements": 3097
+        "elements": 3098
       }
     },
     {
@@ -206,7 +206,15 @@
       "kind": "overpass",
       "attribution": "© OpenStreetMap contributors",
       "homepage": "https://www.openstreetmap.org/copyright",
-      "state": "fresh",
+      "rejected": [
+        {
+          "sha": "afa80eb2e0112d3a6e5427d6f0ed402b6cb2c0a25fa648a128cdd04bd08e22ec",
+          "errors": [
+            "Unexpected token '<', \"<?xml vers\"... is not valid JSON"
+          ]
+        }
+      ],
+      "state": "last-good",
       "sha": "56ee938fc8dab16ff7ad0e368eea6fd278b81478f426a851da296b38c0ed9d13",
       "counts": {
         "elements": 16
@@ -228,11 +236,11 @@
     "patterns": 6289,
     "trips": 47862,
     "profiles": 1004,
-    "autoPoints": 111,
+    "autoPoints": 120,
     "places": 8473,
-    "venues": 2735,
+    "venues": 2736,
     "zones": 169,
-    "bundleBytes": 2868779,
-    "bundleGzipBytes": 525601
+    "bundleBytes": 2869169,
+    "bundleGzipBytes": 525707
   }
 }
