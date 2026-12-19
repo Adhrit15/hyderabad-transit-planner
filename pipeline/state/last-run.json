@@ -183,9 +183,9 @@
       "attribution": "© OpenStreetMap contributors",
       "homepage": "https://www.openstreetmap.org/copyright",
       "state": "fresh",
-      "sha": "25304036f84c34f0585dcbd4226d781825b0bccd738dd254e7637f11e6e2e2c8",
+      "sha": "da3533c5502d3d0dc0e5a4c56c2b76242e700b755364388cde2160696693704b",
       "counts": {
-        "places": 8473
+        "places": 8474
       }
     },
     {
@@ -195,7 +195,7 @@
       "attribution": "© OpenStreetMap contributors",
       "homepage": "https://www.openstreetmap.org/copyright",
       "state": "fresh",
-      "sha": "2e4525089af6e37bae6f450d47877749f3afb37d7923896ab2bb5fc07b371055",
+      "sha": "3f56399c8dc6fa3aa595b185db5dbba2160162ee65c83b2a4394f152de620953",
       "counts": {
         "elements": 3098
       }
@@ -206,16 +206,8 @@
       "kind": "overpass",
       "attribution": "© OpenStreetMap contributors",
       "homepage": "https://www.openstreetmap.org/copyright",
-      "rejected": [
-        {
-          "sha": "afa80eb2e0112d3a6e5427d6f0ed402b6cb2c0a25fa648a128cdd04bd08e22ec",
-          "errors": [
-            "Unexpected token '<', \"<?xml vers\"... is not valid JSON"
-          ]
-        }
-      ],
-      "state": "last-good",
-      "sha": "56ee938fc8dab16ff7ad0e368eea6fd278b81478f426a851da296b38c0ed9d13",
+      "state": "fresh",
+      "sha": "e670ef937175f76e53ca0daf59819424c9a216a5f252101829583f9d0da54f06",
       "counts": {
         "elements": 16
       }
@@ -237,7 +229,7 @@
     "trips": 47862,
     "profiles": 1004,
     "autoPoints": 120,
-    "places": 8473,
+    "places": 8474,
     "venues": 2736,
     "zones": 169,
     "bundleBytes": 2869169,
