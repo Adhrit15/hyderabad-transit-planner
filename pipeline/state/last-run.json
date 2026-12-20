@@ -183,7 +183,7 @@
       "attribution": "© OpenStreetMap contributors",
       "homepage": "https://www.openstreetmap.org/copyright",
       "state": "fresh",
-      "sha": "da3533c5502d3d0dc0e5a4c56c2b76242e700b755364388cde2160696693704b",
+      "sha": "640a7d50742bfa8f68c17133976d8527dd0389361fef0a67b405001f47a40dc1",
       "counts": {
         "places": 8474
       }
@@ -194,7 +194,15 @@
       "kind": "overpass",
       "attribution": "© OpenStreetMap contributors",
       "homepage": "https://www.openstreetmap.org/copyright",
-      "state": "fresh",
+      "rejected": [
+        {
+          "sha": "afa80eb2e0112d3a6e5427d6f0ed402b6cb2c0a25fa648a128cdd04bd08e22ec",
+          "errors": [
+            "Unexpected token '<', \"<?xml vers\"... is not valid JSON"
+          ]
+        }
+      ],
+      "state": "last-good",
       "sha": "3f56399c8dc6fa3aa595b185db5dbba2160162ee65c83b2a4394f152de620953",
       "counts": {
         "elements": 3098
@@ -207,7 +215,7 @@
       "attribution": "© OpenStreetMap contributors",
       "homepage": "https://www.openstreetmap.org/copyright",
       "state": "fresh",
-      "sha": "e670ef937175f76e53ca0daf59819424c9a216a5f252101829583f9d0da54f06",
+      "sha": "8102e704098f7378f8646476ea302f19a1458016e7dd4d82538a6c2f16c20d52",
       "counts": {
         "elements": 16
       }
