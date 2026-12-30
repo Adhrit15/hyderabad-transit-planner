@@ -183,7 +183,7 @@
       "attribution": "© OpenStreetMap contributors",
       "homepage": "https://www.openstreetmap.org/copyright",
       "state": "fresh",
-      "sha": "5c19d7ace107943bf5291ee9f2031a1fe6c1f792fbe7cceb2ef0ff20b75159a5",
+      "sha": "bae4b3e5921fd19eb66c9ef8cfcc4360f4070305b94c211625b3ab425267a13b",
       "counts": {
         "places": 8504
       }
@@ -195,7 +195,7 @@
       "attribution": "© OpenStreetMap contributors",
       "homepage": "https://www.openstreetmap.org/copyright",
       "state": "fresh",
-      "sha": "363572c624a458ee1563520e425325a6bb09fa8d993c5f8016c56e50625b671c",
+      "sha": "0fbe61c209cb28ae9f39d5ddffc8ec45d5733eba7663c64307602d629b7fddbd",
       "counts": {
         "elements": 3111
       }
@@ -207,7 +207,7 @@
       "attribution": "© OpenStreetMap contributors",
       "homepage": "https://www.openstreetmap.org/copyright",
       "state": "fresh",
-      "sha": "787c75f96e0870b6f1c2601a6a1cfea4875b6d926852dec87096862070f65d8d",
+      "sha": "c1407eea8977f9f15fb52fbfdff966434e67ee11367ed9b679d2d7d46bc4c143",
       "counts": {
         "elements": 16
       }
