@@ -1,3 +1,5 @@
+import { Icon } from '../ui/Icon';
+import { SEARCH_COLOR } from '../ui/theme';
 import type { useTracePlayer } from './useTracePlayer';
 
 type Player = ReturnType<typeof useTracePlayer>;
@@ -17,22 +19,22 @@ export function VisualiserControls({ player, total }: { player: Player; total: n
         className="scrub"
       />
       <div className="vis-buttons">
-        <button onClick={reset} title="Restart" aria-label="Restart">⏮</button>
+        <button onClick={reset} title="Restart" aria-label="Restart"><Icon name="first" /></button>
         <button className="primary-sm" onClick={() => (done ? (setIndex(0), setPlaying(true)) : setPlaying(!playing))}
           aria-label={playing ? 'Pause' : 'Play'}>
-          {playing ? '⏸ Pause' : done ? '↻ Replay' : '▶ Play'}
+          <Icon name={playing ? 'pause' : done ? 'replay' : 'play'} />{playing ? 'Pause' : done ? 'Replay' : 'Play'}
         </button>
-        <button onClick={step} disabled={done} title="Step to next settled node" aria-label="Step">⏭ Step</button>
-        <button onClick={() => { setPlaying(false); setIndex(total); }} title="Jump to end" aria-label="End">⏭⏭</button>
+        <button onClick={step} disabled={done} title="Step to next settled node" aria-label="Step"><Icon name="step" />Step</button>
+        <button onClick={() => { setPlaying(false); setIndex(total); }} title="Jump to end" aria-label="End"><Icon name="last" /></button>
         <label className="speed">
           Speed
           <input type="range" min={2} max={60} value={speed} onChange={(e) => setSpeed(Number(e.target.value))} />
         </label>
       </div>
       <div className="legend">
-        <span><i style={{ background: '#f59e0b' }} />settled</span>
-        <span><i style={{ background: '#8b5cf6' }} />frontier</span>
-        <span><i style={{ background: '#111827' }} />current</span>
+        <span><i style={{ background: SEARCH_COLOR.settled }} />settled</span>
+        <span><i style={{ background: SEARCH_COLOR.frontier }} />frontier</span>
+        <span><i style={{ background: SEARCH_COLOR.current }} />current</span>
         <span><i className="dash" />search tree</span>
       </div>
     </div>

@@ -9,14 +9,15 @@
 import { haversineKm } from '../engine/graph';
 import type { Landmark, Network } from './network';
 import type { Point } from './plan';
+import type { IconName } from '../ui/Icon';
 
 export type PlaceKind = 'metro' | 'mmts' | 'bus' | 'area' | 'landmark' | 'address' | 'location' | 'map';
-export interface Place extends Point { kind: PlaceKind; detail?: string; icon?: string }
+export interface Place extends Point { kind: PlaceKind; detail?: string; icon?: IconName }
 
-const LANDMARK_LABEL: Record<string, [string, string]> = {
-  area: ['Area', '🏘'], hospital: ['Hospital', '🏥'], education: ['College / school', '🎓'], shopping: ['Mall / market', '🛍'],
-  office: ['Office / IT park', '🏢'], leisure: ['Park / stadium', '🌳'], worship: ['Place of worship', '🛕'],
-  transport: ['Station / airport', '🚉'], landmark: ['Landmark', '📍'], civic: ['Public office', '🏛'],
+const LANDMARK_LABEL: Record<string, [string, IconName]> = {
+  area: ['Area', 'area'], hospital: ['Hospital', 'hospital'], education: ['College / school', 'education'], shopping: ['Mall / market', 'mall'],
+  office: ['Office / IT park', 'office'], leisure: ['Park / stadium', 'outdoors'], worship: ['Place of worship', 'worship'],
+  transport: ['Station / airport', 'mmts'], landmark: ['Landmark', 'landmark'], civic: ['Public office', 'culture'],
 };
 
 /**
@@ -88,7 +89,7 @@ export async function photonSearch(q: string, signal?: AbortSignal): Promise<Pla
     const [lon, lat] = f.geometry.coordinates;
     const name = p.name || [p.housenumber, p.street].filter(Boolean).join(' ') || p.district || p.city || 'Unnamed place';
     const detail = [p.street !== name ? p.street : null, p.district ?? p.locality, p.city].filter(Boolean).join(', ');
-    return { name, lat, lon, kind: 'address' as const, detail, icon: '🔎' };
+    return { name, lat, lon, kind: 'address' as const, detail, icon: 'landmark' as const };
   }).filter((p) => p.lat >= BBOX.minLat && p.lat <= BBOX.maxLat && p.lon >= BBOX.minLon && p.lon <= BBOX.maxLon);
 }
 
@@ -100,7 +101,7 @@ export async function geocode(q: string): Promise<Place[]> {
   const res = await fetch(url, { headers: { Accept: 'application/json' } });
   if (!res.ok) throw new Error(`Address search failed (HTTP ${res.status})`);
   const rows: { display_name: string; lat: string; lon: string; name?: string }[] = await res.json();
-  return rows.map((r) => ({ name: r.name || r.display_name.split(',')[0], detail: r.display_name.split(',').slice(1, 3).join(',').trim(), lat: +r.lat, lon: +r.lon, kind: 'address', icon: '📍' }));
+  return rows.map((r) => ({ name: r.name || r.display_name.split(',')[0], detail: r.display_name.split(',').slice(1, 3).join(',').trim(), lat: +r.lat, lon: +r.lon, kind: 'address', icon: 'landmark' }));
 }
 
 /**

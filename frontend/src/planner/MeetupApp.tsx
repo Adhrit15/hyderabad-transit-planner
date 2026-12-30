@@ -7,6 +7,8 @@ import {
   ACTIVITY_INFO, CUISINE_LABEL, FRIEND_COLORS, decodeMeetup, encodeMeetup, findMeetups, loadHangouts,
   type Activity, type Friend, type Hangouts, type ZoneResult,
 } from './meetup';
+import { Icon } from '../ui/Icon';
+import { useCountUp } from '../ui/motion';
 import { istNow } from './plan';
 import { fmtDur } from './format';
 
@@ -55,17 +57,24 @@ export default function MeetupApp() {
   const update = (id: number, patch: Partial<Row>) => setRows((rs) => rs.map((r) => (r.id === id ? { ...r, ...patch } : r)));
   const toggle = <T,>(list: T[], x: T) => (list.includes(x) ? list.filter((y) => y !== x) : [...list, x]);
 
-  const search = async () => {
-    if (!net || !h || ready.length < 2) return;
-    const friends: Friend[] = ready.map((r) => ({ name: r.name.trim() || 'Friend', place: r.place!, allowRoad: r.allowRoad }));
+  const search = async (group: Row[] = ready) => {
+    if (!net || !h || group.length < 2) return;
+    const friends: Friend[] = group.map((r) => ({ name: r.name.trim() || 'Friend', place: r.place!, allowRoad: r.allowRoad }));
     const t = leaveNow ? istNow() : { sec: +time.slice(0, 2) * 3600 + +time.slice(3, 5) * 60, dayBit: 1 << day };
     setBusy(`Working out everyone's travel times… 0 of ${friends.length}`);
     try {
       const r = await findMeetups(net, h, { friends, activities: acts, cuisines: acts.includes('food') ? cuisines : [], departSec: t.sec, dayBit: t.dayBit },
         (done, total) => setBusy(`Working out everyone's travel times… ${done} of ${total}`));
       setResults(r); setSearched(friends); setSel(0);
-      window.history.replaceState(null, '', encodeMeetup(friends, acts, cuisines));
+      if (window.location.hash.startsWith('#meet')) window.history.replaceState(null, '', encodeMeetup(friends, acts, cuisines));
     } finally { setBusy(null); }
+  };
+
+  const example = () => {
+    const at = (name: string, place: string, n: number): Row => ({ ...newRow(n, index.find((p) => p.kind === 'metro' && p.name.toLowerCase().replace(/[^a-z]/g, '') === place) ?? null), name });
+    const group = [at('Asha', 'miyapur', 1), at('Ravi', 'uppal', 2), at('Sana', 'dilsukhnagar', 3)].filter((r) => r.place);
+    setRows(group);
+    void search(group);
   };
 
   const share = async () => {
@@ -85,15 +94,14 @@ export default function MeetupApp() {
     <div className="app planner">
       <aside className="panel">
         <header className="brand">
-          <div className="logo" aria-hidden><span style={{ background: '#2563eb' }} /><span style={{ background: '#db2777' }} /><span style={{ background: '#f59e0b' }} /></div>
           <div>
             <h1>Where should we meet?</h1>
-            <p>Add everyone's starting point and what you feel like doing. We find areas that are fair for everyone to reach and have the most to do.</p>
+            <p>Add everyone's starting point and pick what to do. We'll find areas that are fair to reach.</p>
           </div>
         </header>
 
-        {loadErr && <div className="card error" role="alert">⚠️ {loadErr}</div>}
-        {!net && !loadErr && <div className="card loading">Loading stops, timetables and 2,700 hangout spots…</div>}
+        {loadErr && <div className="card error" role="alert"><Icon name="warn" />{loadErr}</div>}
+        {!net && !loadErr && <div className="skeletons" role="status" aria-label="Loading stops and hangout spots"><div className="skeleton tall" /><div className="skeleton tall" /></div>}
 
         {net && (
           <form className="card query" onSubmit={(e) => { e.preventDefault(); search(); }}>
@@ -107,9 +115,9 @@ export default function MeetupApp() {
                       onChange={(e) => update(r.id, { name: e.target.value })} />
                     <label className="mini-toggle" title="Allow autos and cabs for this person">
                       <input type="checkbox" checked={r.allowRoad} onChange={(e) => update(r.id, { allowRoad: e.target.checked })} />
-                      <span>🛺 autos OK</span>
+                      <span className="with-icon"><Icon name="auto" size={14} />Autos OK</span>
                     </label>
-                    {rows.length > 2 && <button type="button" className="icon-btn small" aria-label={`Remove ${r.name}`} onClick={() => setRows((rs) => rs.filter((x) => x.id !== r.id))}>✕</button>}
+                    {rows.length > 2 && <button type="button" className="icon-btn small" aria-label={`Remove ${r.name}`} onClick={() => setRows((rs) => rs.filter((x) => x.id !== r.id))}><Icon name="close" size={14} /></button>}
                   </div>
                   <PlaceInput id={`fplace-${r.id}`} label={`${r.name || 'Friend'} starts from`} accent={FRIEND_COLORS[i % FRIEND_COLORS.length]}
                     value={r.place} index={index} onChange={(p) => update(r.id, { place: p })}
@@ -118,15 +126,16 @@ export default function MeetupApp() {
               ))}
             </ol>
             {rows.length < MAX_FRIENDS && (
-              <button type="button" className="ghost add-friend" onClick={() => setRows((rs) => [...rs, newRow(rs.length + 1)])}>+ Add a friend</button>
+              <button type="button" className="ghost add-friend" onClick={() => setRows((rs) => [...rs, newRow(rs.length + 1)])}><Icon name="plus" size={14} />Add a friend</button>
             )}
+            {rows.every((r) => !r.place) && index.length > 0 && <button type="button" className="ghost add-friend" onClick={example}>Try it with an example</button>}
             {picking !== null && <div className="pick-hint">Click the map to set where {rows.find((r) => r.id === picking)?.name} starts.</div>}
 
             <div className="section-title">What do you want to do?</div>
             <div className="chips-row" role="group" aria-label="Activities">
               {(Object.keys(ACTIVITY_INFO) as Activity[]).map((a) => (
                 <button type="button" key={a} className={`chip-btn ${acts.includes(a) ? 'on' : ''}`} aria-pressed={acts.includes(a)} onClick={() => setActs(toggle(acts, a))}>
-                  <span aria-hidden>{ACTIVITY_INFO[a].icon}</span> {ACTIVITY_INFO[a].label}
+                  <Icon name={ACTIVITY_INFO[a].icon} size={15} />{ACTIVITY_INFO[a].label}
                 </button>
               ))}
             </div>
@@ -167,7 +176,7 @@ export default function MeetupApp() {
           <section className="results" aria-live="polite">
             <div className="results-head">
               <span className="section-title">Best places to meet</span>
-              <button className="link-btn" onClick={share}>{copied ? 'Link copied ✓' : 'Copy link for the group'}</button>
+              <button className="link-btn" onClick={share}><Icon name={copied ? 'check' : 'link'} size={14} />{copied ? 'Link copied' : 'Copy link for the group'}</button>
             </div>
             {results.map((r, i) => (
               <ZoneCard key={i} r={r} rank={i + 1} friends={searched} selected={i === sel} onSelect={() => setSel(i)} />
@@ -188,16 +197,16 @@ export default function MeetupApp() {
   );
 }
 
-const MODE_TEXT = { walk: '🚶 walk', transit: '🚇 bus/metro', auto: '🛺 auto' } as const;
+const MODE_TEXT = { walk: 'walk', transit: 'bus or metro', auto: 'auto' } as const;
 
 function ZoneCard({ r, rank, friends, selected, onSelect }: { r: ZoneResult; rank: number; friends: Friend[]; selected: boolean; onSelect: () => void }) {
   const spread = Math.round(r.maxMin - Math.min(...r.trips.map((t) => t.minutes)));
   return (
-    <article className={`journey ${selected ? 'on' : ''}`}>
+    <article className={`journey ${selected ? 'on' : ''}`} style={{ ['--i' as string]: rank - 1 }}>
       <button className="journey-head" onClick={onSelect} aria-expanded={selected}>
         <div className="j-top">
           <div className="j-times"><strong>{rank}. {r.zone.name}</strong>{r.zone.anchor && <span>around {r.zone.anchor}</span>}</div>
-          <div className="j-cost" title="Overall score out of 100">{Math.round(r.score * 100)}</div>
+          <Score value={Math.round(r.score * 100)} />
         </div>
         <div className="j-meta">
           {r.tags.map((t) => <span key={t} className="tag">{t}</span>)}
@@ -207,12 +216,12 @@ function ZoneCard({ r, rank, friends, selected, onSelect }: { r: ZoneResult; ran
         <div className="act-chips">
           {r.hits.map((x) => (
             <span key={x.activity} className={`act ${x.satisfied >= 1 ? 'ok' : x.satisfied > 0 ? 'part' : 'no'}`}>
-              {ACTIVITY_INFO[x.activity].icon} {ACTIVITY_INFO[x.activity].label}{x.viaMall ? ' (likely, at a mall)' : x.satisfied === 0 ? ': none mapped' : x.activity === 'food' && x.exact === 0 && (x.cuisineUnknown ?? 0) > 0 ? ' (cuisine not confirmed)' : ''}
+              <Icon name={ACTIVITY_INFO[x.activity].icon} size={13} />{ACTIVITY_INFO[x.activity].label}{x.viaMall ? ' (likely, at a mall)' : x.satisfied === 0 ? ': none mapped' : x.activity === 'food' && x.exact === 0 && (x.cuisineUnknown ?? 0) > 0 ? ' (cuisine not confirmed)' : ''}
             </span>
           ))}
         </div>
       </button>
-      {selected && (
+      <div className="reveal" inert={!selected}><div>
         <div className="zone-detail">
           <div className="section-title">Getting there</div>
           <ul className="trips">
@@ -220,8 +229,8 @@ function ZoneCard({ r, rank, friends, selected, onSelect }: { r: ZoneResult; ran
               <li key={i}>
                 <span className="friend-dot" style={{ background: FRIEND_COLORS[i % FRIEND_COLORS.length] }} aria-hidden />
                 <b>{friends[i]?.name}</b>
-                <span>{fmtDur(t.minutes * 60)} · {MODE_TEXT[t.mode]}{t.cost ? ` · ₹${t.cost.min}–${t.cost.max}` : ''}</span>
-                <a className="small" href={`#plan&f=${friends[i].place.lat.toFixed(5)},${friends[i].place.lon.toFixed(5)},${encodeURIComponent(friends[i].place.name)}&t=${r.zone.lat.toFixed(5)},${r.zone.lon.toFixed(5)},${encodeURIComponent(r.zone.name)}`}>Route →</a>
+                <span>{fmtDur(t.minutes * 60)} by {MODE_TEXT[t.mode]}{t.cost ? ` · ₹${t.cost.min}–${t.cost.max}` : ''}</span>
+                <a className="small" href={`#plan&f=${friends[i].place.lat.toFixed(5)},${friends[i].place.lon.toFixed(5)},${encodeURIComponent(friends[i].place.name)}&t=${r.zone.lat.toFixed(5)},${r.zone.lon.toFixed(5)},${encodeURIComponent(r.zone.name)}`}>Route<Icon name="arrow" size={13} /></a>
               </li>
             ))}
           </ul>
@@ -231,7 +240,7 @@ function ZoneCard({ r, rank, friends, selected, onSelect }: { r: ZoneResult; ran
           </p>
           {r.hits.map((x) => x.venues.length > 0 && (
             <div key={x.activity} className="venue-group">
-              <div className="section-title">{ACTIVITY_INFO[x.activity].icon} {x.viaMall ? 'Malls (check for a gaming zone)' : ACTIVITY_INFO[x.activity].label}</div>
+              <div className="section-title with-icon"><Icon name={ACTIVITY_INFO[x.activity].icon} size={14} />{x.viaMall ? 'Malls (check for a gaming zone)' : ACTIVITY_INFO[x.activity].label}</div>
               <ul className="venues">
                 {x.venues.map((v, k) => <li key={k}>{v[0]}{v[4].length > 0 ? <span className="muted"> · {v[4].map((c) => CUISINE_LABEL[c] ?? c).join(', ')}</span> : x.activity === 'food' ? <span className="muted"> · cuisine not listed</span> : null}{v[5] & 1 ? <span className="muted"> · matched by name</span> : null}</li>)}
               </ul>
@@ -239,7 +248,13 @@ function ZoneCard({ r, rank, friends, selected, onSelect }: { r: ZoneResult; ran
             </div>
           ))}
         </div>
-      )}
+      </div></div>
     </article>
   );
+}
+
+/** The zone's score as a ring that fills while the number counts up. */
+function Score({ value }: { value: number }) {
+  const v = useCountUp(value);
+  return <div className="score" style={{ ['--v' as string]: v }} title="Overall score out of 100"><span>{v}</span></div>;
 }

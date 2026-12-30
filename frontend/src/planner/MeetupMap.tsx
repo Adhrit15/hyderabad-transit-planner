@@ -1,21 +1,10 @@
-import { useEffect } from 'react';
-import { Circle, CircleMarker, MapContainer, Pane, Polyline, TileLayer, Tooltip, useMap, useMapEvents } from 'react-leaflet';
+import { Circle, CircleMarker, MapContainer, Pane, Tooltip } from 'react-leaflet';
+import { ClickToPick, DriftLine, MapFit, NightTiles, TILES } from '../ui/MapBits';
+import { Icon } from '../ui/Icon';
+import { NIGHT } from '../ui/theme';
 import type { LatLngBoundsExpression } from 'leaflet';
 import type { Friend, Venue, ZoneResult } from './meetup';
 import { ACTIVITY_INFO, FRIEND_COLORS } from './meetup';
-
-const TILES = import.meta.env.VITE_TILES !== 'off';
-
-function Fit({ bounds }: { bounds: LatLngBoundsExpression | null }) {
-  const map = useMap();
-  useEffect(() => { if (bounds) map.flyToBounds(bounds, { padding: [56, 56], duration: 0.6, maxZoom: 15 }); }, [bounds, map]);
-  return null;
-}
-
-function ClickToPick({ onPick }: { onPick: ((lat: number, lon: number) => void) | null }) {
-  useMapEvents({ click: (e) => onPick?.(e.latlng.lat, e.latlng.lng) });
-  return null;
-}
 
 export function MeetupMap({ friends, results, selected, onSelect, onMapPick, picking }: {
   friends: (Friend | null)[]; results: ZoneResult[] | null; selected: number;
@@ -29,35 +18,36 @@ export function MeetupMap({ friends, results, selected, onSelect, onMapPick, pic
 
   return (
     <MapContainer center={[17.405, 78.47]} zoom={11} className={`map ${TILES ? '' : 'schematic'} ${picking ? 'picking' : ''}`} zoomControl={false}>
-      {TILES && <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" maxZoom={19} />}
-      <Fit bounds={bounds} />
+      <NightTiles />
+      <MapFit bounds={bounds} maxZoom={14} />
       <ClickToPick onPick={onMapPick} />
       <Pane name="zones" style={{ zIndex: 420 }}>
         {results?.map((r, i) => (
-          <Circle key={i} center={[r.zone.lat, r.zone.lon]} radius={800}
+          <Circle key={`${i}-${i === selected}`} center={[r.zone.lat, r.zone.lon]} radius={800}
             eventHandlers={{ click: () => onSelect(i) }}
-            pathOptions={{ color: i === selected ? '#0f172a' : '#64748b', weight: i === selected ? 3 : 1.5, fillColor: i === selected ? '#f59e0b' : '#94a3b8', fillOpacity: i === selected ? 0.25 : 0.12 }}>
+            className={i === selected ? 'zone on' : 'zone'}
+            pathOptions={{ color: i === selected ? '#ffb547' : '#7fa3ad', weight: i === selected ? 2.5 : 1.25, fillColor: i === selected ? '#ffb547' : '#7fa3ad', fillOpacity: i === selected ? 0.22 : 0.1 }}>
             <Tooltip direction="top" permanent={i === selected} className="tip-end">{i + 1}. {r.zone.name}</Tooltip>
           </Circle>
         ))}
       </Pane>
       <Pane name="links" style={{ zIndex: 430 }}>
         {sel && friends.map((f, i) => f && (
-          <Polyline key={i} positions={[[f.place.lat, f.place.lon], [sel.zone.lat, sel.zone.lon]]}
-            pathOptions={{ color: FRIEND_COLORS[i % FRIEND_COLORS.length], weight: 3, dashArray: '6 8', opacity: 0.9 }} />
+          <DriftLine key={`${selected}-${i}`} positions={[[f.place.lat, f.place.lon], [sel.zone.lat, sel.zone.lon]]}
+            color={FRIEND_COLORS[i % FRIEND_COLORS.length]} dash="6 9" weight={3} />
         ))}
       </Pane>
       <Pane name="venues" style={{ zIndex: 435 }}>
         {venues.map((v, i) => (
-          <CircleMarker key={i} center={[v[1], v[2]]} radius={5} pathOptions={{ color: '#fff', weight: 2, fillColor: '#0f172a', fillOpacity: 1 }}>
-            <Tooltip direction="top">{v[3].map((a) => ACTIVITY_INFO[a].icon).join('')} {v[0]}</Tooltip>
+          <CircleMarker key={i} center={[v[1], v[2]]} radius={5} pathOptions={{ color: NIGHT, weight: 2, fillColor: '#ffe0ad', fillOpacity: 1 }}>
+            <Tooltip direction="top"><span className="with-icon">{v[3].map((a) => <Icon key={a} name={ACTIVITY_INFO[a].icon} size={13} />)}{v[0]}</span></Tooltip>
           </CircleMarker>
         ))}
       </Pane>
       <Pane name="friends" style={{ zIndex: 440 }}>
         {friends.map((f, i) => f && (
           <CircleMarker key={i} center={[f.place.lat, f.place.lon]} radius={10}
-            pathOptions={{ color: '#fff', weight: 3, fillColor: FRIEND_COLORS[i % FRIEND_COLORS.length], fillOpacity: 1 }}>
+            pathOptions={{ color: NIGHT, weight: 3, fillColor: FRIEND_COLORS[i % FRIEND_COLORS.length], fillOpacity: 1 }}>
             <Tooltip permanent direction="top" className="tip-end">{f.name}</Tooltip>
           </CircleMarker>
         ))}

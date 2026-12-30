@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { Icon, type IconName } from '../ui/Icon';
 import { geocode, mergeResults, photonSearch, searchPlaces, type Place } from './places';
 
 interface Props {
@@ -6,7 +7,7 @@ interface Props {
   onChange: (p: Place) => void; onPickOnMap: () => void; picking: boolean; allowLocation?: boolean;
 }
 
-const KIND_ICON: Record<Place['kind'], string> = { metro: 'Ⓜ', mmts: '🚆', bus: '🚌', area: '🏘', landmark: '📍', address: '🔎', location: '◎', map: '📌' };
+const KIND_ICON: Record<Place['kind'], IconName> = { metro: 'metro', mmts: 'mmts', bus: 'bus', area: 'area', landmark: 'landmark', address: 'landmark', location: 'locate', map: 'pin' };
 const LIVE_DELAY_MS = 350;
 
 export function PlaceInput({ id, label, accent, value, index, onChange, onPickOnMap, picking, allowLocation }: Props) {
@@ -48,8 +49,8 @@ export function PlaceInput({ id, label, accent, value, index, onChange, onPickOn
   const lookup = async () => {
     if (!q.trim()) return;
     setBusy(true); setErr(null);
-    try { const r = await geocode(q); setDeep(r); if (!r.length) setErr('No match in Hyderabad. Try a nearby landmark, or pin it on the map with 📌.'); }
-    catch { setErr('Address search is unavailable here. Pick a nearby stop or landmark, or pin the place on the map with 📌.'); }
+    try { const r = await geocode(q); setDeep(r); if (!r.length) setErr('No match in Hyderabad. Try a nearby landmark, or pin it on the map using the pin button.'); }
+    catch { setErr('Address search is unavailable here. Pick a nearby stop or landmark, or pin the place on the map using the pin button.'); }
     finally { setBusy(false); }
   };
   const locate = () => {
@@ -78,17 +79,17 @@ export function PlaceInput({ id, label, accent, value, index, onChange, onPickOn
             else if (e.key === 'Escape') setOpen(false);
           }}
         />
-        <button type="button" className={`icon-btn ${picking ? 'on' : ''}`} onClick={onPickOnMap} title="Pick on the map" aria-label={`Pick ${label} on the map`}>📌</button>
+        <button type="button" className={`icon-btn ${picking ? 'on' : ''}`} onClick={onPickOnMap} title="Pick on the map" aria-label={`Pick ${label} on the map`}><Icon name="pin" size={18} /></button>
       </div>
       {open && (
         <ul className="picker-list" id={`${id}-list`} role="listbox">
-          {allowLocation && !q && <li className="special" onMouseDown={(e) => { e.preventDefault(); locate(); }}>◎ Use my current location</li>}
+          {allowLocation && !q && <li className="special" onMouseDown={(e) => { e.preventDefault(); locate(); }}><span className="pl-name"><Icon name="locate" />Use my current location</span></li>}
           {items.map((p, i) => (
             <li key={`${p.kind}-${p.name}-${p.lat}`} role="option" aria-selected={i === active}
               className={`${i === active ? 'active' : ''} ${i === firstLive ? 'group-start' : ''}`}
               data-group={i === firstLive ? 'More places · OpenStreetMap' : undefined}
               onMouseEnter={() => setActive(i)} onMouseDown={(e) => { e.preventDefault(); pick(p); }}>
-              <span className="pl-name"><span className="pl-icon" aria-hidden>{p.icon ?? KIND_ICON[p.kind]}</span>{p.name}</span>
+              <span className="pl-name"><span className="pl-icon" aria-hidden><Icon name={p.icon ?? KIND_ICON[p.kind]} /></span>{p.name}</span>
               <span className="pl-detail">{p.detail}</span>
             </li>
           ))}
@@ -98,10 +99,10 @@ export function PlaceInput({ id, label, accent, value, index, onChange, onPickOn
           )}
           {q.trim() && !deep && (
             <li className="special" onMouseDown={(e) => { e.preventDefault(); lookup(); }}>
-              {busy ? 'Searching addresses…' : `🔎 Search full addresses for “${q.trim()}”`}
+              <span className="pl-name"><Icon name="search" />{busy ? 'Searching addresses…' : `Search full addresses for “${q.trim()}”`}</span>
             </li>
           )}
-          <li className="special" onMouseDown={(e) => { e.preventDefault(); setOpen(false); onPickOnMap(); }}>📌 Pick the exact spot on the map</li>
+          <li className="special" onMouseDown={(e) => { e.preventDefault(); setOpen(false); onPickOnMap(); }}><span className="pl-name"><Icon name="pin" />Pick the exact spot on the map</span></li>
           {err && <li className="picker-empty">{err}</li>}
         </ul>
       )}

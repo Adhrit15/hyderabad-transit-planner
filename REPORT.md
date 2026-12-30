@@ -746,3 +746,40 @@ walking isochrones. (18) Add a "budget" slider using auto and metro fares.
 **Interview question 23. How do you find a fair meeting point for n people on a transit network?** Run n one-to-all
 earliest-arrival searches (RAPTOR without targets), evaluate every candidate area by min-max (plus a mean term) over the n
 arrival times, and combine that with how well the area matches what the group wants. It costs O(n · RAPTOR + zones · n), not O(n · zones · RAPTOR).
+
+
+---
+---
+
+# PART 4: Interface design
+
+**Idea.** Hyderabad at night, with the three sections as the three metro lines: Trip planner = Red, Meet up = Blue,
+Algorithm lab = Green. One CSS variable, `--accent`, is set by `data-line`, and every button, chip, ring and hover glow follows it.
+
+| # | Technique | How it works | Where |
+|---|---|---|---|
+| 1 | Night colour system | Colour tokens on `:root`, with one accent per section | `index.css`, `ui/theme.ts` |
+| 2 | Living home page | SVG of the real network from the station data; Catmull-Rom curves; trains use `<animateMotion>`, to scale with the timetable | `home/NetworkHero.tsx` |
+| 3 | Hover cards | Pointer position goes into CSS variables, which drive a 3D tilt and a radial-gradient light; the brief opens by animating `grid-template-rows` from `0fr` to `1fr` | `home/Home.tsx`, `ui/motion.ts` |
+| 4 | Glass panels | `backdrop-filter: blur() saturate()` over a full-screen map; the camera pads its bounds by the panel's width | `index.css`, `ui/MapBits.tsx` |
+| 5 | Page morphs | View Transitions API: the clicked card and the section's panel share one `view-transition-name` | `ui/motion.ts`, `App.tsx` |
+| 6 | Night map | Ordinary OpenStreetMap tiles, inverted and tinted with a CSS `filter`; no extra map service or key | `index.css` |
+| 7 | Routes that draw, then flow | `pathLength="1"` makes the draw-in independent of zoom; a dashed overlay moves in the direction of travel | `ui/MapBits.tsx` |
+| 8 | Sliding navigation pill | The active pill keeps its `view-transition-name`, so the browser slides it | `App.tsx` |
+| 9 | Staggered entrances and accordions | `animation-delay: calc(var(--i) * 70ms)`; closed details are `inert`, so the keyboard skips them | `JourneyCard.tsx` |
+| 10 | Micro-interactions | Overshooting easing on toggles and the swap button, a sheen on primary buttons, press scaling | `index.css` |
+| 11 | Icons and type | Lucide icons addressed by meaning; Bricolage Grotesque for headings, Figtree for text | `ui/Icon.tsx` |
+| 12 | Loading and scores | Shimmer placeholders; score rings fill with a conic gradient while the number counts up | `MeetupApp.tsx` |
+
+**Performance lessons**
+* Route search blocks the main thread for about 0.4 s, so it waits for the page transition to end (`whenSettled`).
+* `React.lazy` shows its fallback for one frame even when the chunk is already downloaded, so the card morphed into a
+  placeholder. Loaded sections are now kept in a small map instead.
+* The lab replay re-rendered all 56 station markers on every step. Memoising them with primitive props took it from 36 to 55 fps.
+  Home, planner and meet-up run at 60 fps (measured in headless Edge at 1440×900).
+
+**Accessibility.** `prefers-reduced-motion` turns off all movement, including the trains. Cards open their brief on keyboard focus,
+and touch screens show it permanently because they have no hover.
+
+**Interview question 24. How do you animate to `height: auto`?** Put the content in a grid row and transition `grid-template-rows`
+from `0fr` to `1fr`, with `overflow: hidden` on the inner element. No JavaScript measurement is needed.

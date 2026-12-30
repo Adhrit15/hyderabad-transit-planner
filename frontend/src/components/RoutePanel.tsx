@@ -1,3 +1,6 @@
+import { memo } from 'react';
+import { Icon } from '../ui/Icon';
+import { lineColor } from '../ui/theme';
 import type { RouteResponse } from '../engine/types';
 
 interface Props {
@@ -7,12 +10,12 @@ interface Props {
   transferMinutes: number;
 }
 
-export function RoutePanel({ route, selectedAlt, onSelectAlt, transferMinutes }: Props) {
+export const RoutePanel = memo(function RoutePanel({ route, selectedAlt, onSelectAlt, transferMinutes }: Props) {
   const alts = route.alternatives;
   const r = alts ? alts[selectedAlt] ?? route : route;
 
   if (!r.found) {
-    return <div className="card empty">🚫 {r.instructions[0]}</div>;
+    return <div className="card empty">{r.instructions[0]}</div>;
   }
 
   return (
@@ -42,11 +45,11 @@ export function RoutePanel({ route, selectedAlt, onSelectAlt, transferMinutes }:
         {r.legs.map((leg, i) => (
           <li key={i}>
             {i > 0 && (
-              <div className="transfer">⇄ Change at <b>{leg.stations[0].name}</b> · ~{transferMinutes} min walk + wait</div>
+              <div className="transfer"><Icon name="swap" size={14} /><span>Change at <b>{leg.stations[0].name}</b>, about {transferMinutes} min to walk and wait</span></div>
             )}
-            <div className="leg" style={{ ['--c' as string]: leg.color }}>
+            <div className="leg" style={{ ['--c' as string]: lineColor(leg.line, leg.color) }}>
               <div className="leg-head">
-                <span className="pill" style={{ background: leg.color }}>{leg.lineName}</span>
+                <span className="pill" style={{ background: lineColor(leg.line, leg.color) }}>{leg.lineName}</span>
                 <span className="muted">towards {leg.towards}</span>
                 <span className="leg-time">{leg.minutes} min</span>
               </div>
@@ -77,7 +80,7 @@ export function RoutePanel({ route, selectedAlt, onSelectAlt, transferMinutes }:
       </div>
     </div>
   );
-}
+});
 
 function Stat({ value, unit, label }: { value: string; unit?: string; label: string }) {
   return (

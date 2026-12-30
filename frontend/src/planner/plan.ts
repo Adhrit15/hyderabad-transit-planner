@@ -4,6 +4,7 @@
 //   • door-to-door walk, auto and cab
 // and keeps the useful ones: fastest, cheapest, fewest changes, least walking, plus other non-dominated options.
 import { haversineKm } from '../engine/graph';
+import { lineColor, MODE_COLOR } from '../ui/theme';
 import { MODE_BIT, stopsNear, walkSec, type Mode, type Network } from './network';
 import { raptor, type Access, type RaptorJourney } from './raptor';
 import { arrAt, depAt } from './timing';
@@ -23,7 +24,7 @@ export interface Journey {
 
 const ACCESS_WALK = 0, ACCESS_AUTO = 1;
 const MAX_WALK_KM = 1.2, MAX_AUTO_KM = 7, AUTO_WAIT_SEC = 180;
-const MODE_COLORS: Record<string, string> = { bus: '#b45309', mmts: '#7c3aed', walk: '#64748b', auto: '#ca8a04', cab: '#0f172a' };
+const MODE_COLORS: Record<string, string> = MODE_COLOR;
 
 export function istNow(): { sec: number; dayBit: number } {
   const ms = Date.now() + 5.5 * 3600 * 1000;           // India has no DST: IST = UTC + 5:30
@@ -111,7 +112,7 @@ export function planJourneys(net: Network, from: Point, to: Point, departSec: nu
           kind: route.m, from: stops[0], to: stops[stops.length - 1],
           depSec: depAt(net, st.pattern, st.trip, st.boardPos), arrSec: arrAt(net, st.pattern, st.trip, st.alightPos),
           km: (p.kmC[st.alightPos] - p.kmC[st.boardPos]) / 100, route: route.n, routeLong: route.l, headsign: p.headsign,
-          color: route.c ?? MODE_COLORS[route.m], stops, estimated: !!(p.flags[st.trip] & 2), stale: !!(p.flags[st.trip] & 1),
+          color: route.m === 'metro' ? lineColor(route.n, MODE_COLORS.metro) : MODE_COLORS[route.m], stops, estimated: !!(p.flags[st.trip] & 2), stale: !!(p.flags[st.trip] & 1),
         });
       }
     }

@@ -11,22 +11,23 @@ import { stopsNear, walkSec, type Network } from './network';
 import { INF, raptor } from './raptor';
 import { autoFare, roadEstimate } from './fares';
 import type { Point } from './plan';
+import type { IconName } from '../ui/Icon';
 
 export type Activity = 'movie' | 'food' | 'cafe' | 'dessert' | 'mall' | 'games' | 'nightlife' | 'outdoors' | 'culture';
 export type Venue = [string, number, number, Activity[], string[], number];   // name, lat, lon, acts, cuisines, flags
 export interface Zone { name: string; anchor: string | null; lat: number; lon: number; hangout: number; venues: number[] }
 export interface Hangouts { generatedAt: string; activities: Activity[]; cuisines: string[]; venues: Venue[]; zones: Zone[] }
 
-export const ACTIVITY_INFO: Record<Activity, { label: string; icon: string; need: number }> = {
-  movie: { label: 'Movie', icon: '🎬', need: 1 },
-  food: { label: 'Food', icon: '🍽', need: 3 },
-  cafe: { label: 'Café', icon: '☕', need: 2 },
-  dessert: { label: 'Dessert', icon: '🍨', need: 1 },
-  mall: { label: 'Mall & shopping', icon: '🛍', need: 1 },
-  games: { label: 'Bowling, gaming & arcades', icon: '🎳', need: 1 },
-  nightlife: { label: 'Drinks & nightlife', icon: '🍻', need: 2 },
-  outdoors: { label: 'Parks & outdoors', icon: '🌳', need: 1 },
-  culture: { label: 'Museums & culture', icon: '🏛', need: 1 },
+export const ACTIVITY_INFO: Record<Activity, { label: string; icon: IconName; need: number }> = {
+  movie: { label: 'Movie', icon: 'movie', need: 1 },
+  food: { label: 'Food', icon: 'food', need: 3 },
+  cafe: { label: 'Café', icon: 'cafe', need: 2 },
+  dessert: { label: 'Dessert', icon: 'dessert', need: 1 },
+  mall: { label: 'Mall & shopping', icon: 'mall', need: 1 },
+  games: { label: 'Bowling, gaming & arcades', icon: 'games', need: 1 },
+  nightlife: { label: 'Drinks & nightlife', icon: 'nightlife', need: 2 },
+  outdoors: { label: 'Parks & outdoors', icon: 'outdoors', need: 1 },
+  culture: { label: 'Museums & culture', icon: 'culture', need: 1 },
 };
 export const CUISINE_LABEL: Record<string, string> = {
   biryani: 'Biryani & Hyderabadi', south_indian: 'South Indian', north_indian: 'North Indian', chinese: 'Chinese & Asian',
@@ -34,7 +35,7 @@ export const CUISINE_LABEL: Record<string, string> = {
   continental: 'Continental & Mexican', seafood: 'Seafood', street_food: 'Chaat, chai & street food',
 };
 
-export const FRIEND_COLORS = ['#2563eb', '#db2777', '#059669', '#d97706', '#7c3aed', '#0891b2', '#dc2626', '#4d7c0f', '#9333ea', '#0f766e'];
+export const FRIEND_COLORS = ['#5cb8ff', '#ff7ab8', '#3fe0a0', '#ffb547', '#b99bff', '#4fe3e8', '#ff7f6b', '#b6e04f', '#e592ff', '#f5e06a'];
 
 export interface Friend { name: string; place: Point; allowRoad: boolean }
 export interface FriendTrip { minutes: number; mode: 'walk' | 'transit' | 'auto'; cost?: { min: number; max: number } }

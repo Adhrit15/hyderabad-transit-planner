@@ -6,6 +6,8 @@ import { MetroMap } from './components/MetroMap';
 import { RoutePanel } from './components/RoutePanel';
 import { ComparePanel } from './components/ComparePanel';
 import { VisualiserControls } from './components/VisualiserControls';
+import { Icon } from './ui/Icon';
+import { END, START, lineColor } from './ui/theme';
 import { useTracePlayer } from './components/useTracePlayer';
 
 // Set VITE_REPO_URL at build time (the Pages workflow does it automatically) to show a source link.
@@ -42,7 +44,7 @@ export default function MetroLab() {
     try {
       const [r, c] = await Promise.all([api.route(f, t, m, true), api.compare(f, t)]);
       setRoute(r); setCompare(c); setAlt(0);
-      window.history.replaceState(null, '', `#lab&from=${f}&to=${t}&mode=${m}`);
+      if (window.location.hash.startsWith('#lab')) window.history.replaceState(null, '', `#lab&from=${f}&to=${t}&mode=${m}`);
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {
@@ -56,7 +58,7 @@ export default function MetroLab() {
 
   // Shared links (#from=..&to=..&mode=..) pasted into an open tab only change the hash.
   useEffect(() => {
-    const onHash = () => { const u = readUrl(); setFrom(u.from); setTo(u.to); setMode(u.mode); find(u.mode, u.from, u.to); };
+    const onHash = () => { if (!window.location.hash.startsWith('#lab')) return; const u = readUrl(); setFrom(u.from); setTo(u.to); setMode(u.mode); find(u.mode, u.from, u.to); };
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
   }, [find]);
@@ -74,21 +76,18 @@ export default function MetroLab() {
     <div className="app">
       <aside className="panel">
         <header className="brand">
-          <div className="logo" aria-hidden>
-            <span style={{ background: '#e53935' }} /><span style={{ background: '#1e88e5' }} /><span style={{ background: '#43a047' }} />
-          </div>
           <div>
-            <h1>Hyderabad Metro Route Planner</h1>
-            <p>Dijkstra · A* · 0-1 BFS · Pareto: watch them search, step by step</p>
+            <h1>Algorithm lab</h1>
+            <p>Pick two metro stations and an algorithm, then watch how it finds the route.</p>
           </div>
         </header>
 
         {meta && (
           <form className="card query" onSubmit={(e) => { e.preventDefault(); find(); }}>
             <div className="pickers">
-              <StationPicker label="From" value={from} stations={meta.stations} lines={meta.lines} onChange={setFrom} accent="#059669" />
-              <button type="button" className="swap" onClick={swap} aria-label="Swap from and to" title="Swap">⇅</button>
-              <StationPicker label="To" value={to} stations={meta.stations} lines={meta.lines} onChange={setTo} accent="#dc2626" />
+              <StationPicker label="From" value={from} stations={meta.stations} lines={meta.lines} onChange={setFrom} accent={START} />
+              <button type="button" className="swap" onClick={swap} aria-label="Swap from and to" title="Swap"><Icon name="swap" /></button>
+              <StationPicker label="To" value={to} stations={meta.stations} lines={meta.lines} onChange={setTo} accent={END} />
             </div>
             <div className="modes" role="radiogroup" aria-label="Routing mode">
               {MODES.map((m) => (
@@ -111,7 +110,7 @@ export default function MetroLab() {
           </form>
         )}
 
-        {error && <div className="card error" role="alert">⚠️ {error}</div>}
+        {error && <div className="card error" role="alert"><Icon name="warn" />{error}</div>}
 
         {visualising && <VisualiserControls player={player} total={route!.trace!.length} />}
 
@@ -150,7 +149,7 @@ export default function MetroLab() {
         )}
         <div className="map-legend">
           {meta?.lines.map((l) => (
-            <span key={l.id}><i style={{ background: l.color }} />{l.name}</span>
+            <span key={l.id}><i style={{ background: lineColor(l.id, l.color) }} />{l.name}</span>
           ))}
         </div>
       </main>

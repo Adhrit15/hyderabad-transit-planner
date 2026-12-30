@@ -1,3 +1,4 @@
+import { Icon } from '../ui/Icon';
 import type { CompareResponse, Mode } from '../engine/types';
 
 interface Props {
@@ -27,8 +28,8 @@ export function ComparePanel({ data, onVisualise }: Props) {
             is about 21% (see the benchmark in the README).
           </p>
           <div className="duel-actions">
-            <button className="ghost" onClick={() => onVisualise('fastest')}>▶ Watch Dijkstra</button>
-            <button className="ghost" onClick={() => onVisualise('astar')}>▶ Watch A*</button>
+            <button className="ghost" onClick={() => onVisualise('fastest')}><Icon name="play" size={14} />Watch Dijkstra</button>
+            <button className="ghost" onClick={() => onVisualise('astar')}><Icon name="play" size={14} />Watch A*</button>
           </div>
         </div>
       )}

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { lineColor } from '../ui/theme';
 import type { LineDto, StationDto } from '../engine/types';
 
 interface Props {
@@ -18,7 +19,7 @@ export function StationPicker({ label, value, stations, lines, onChange, accent 
   const [active, setActive] = useState(0);
   const boxRef = useRef<HTMLDivElement>(null);
   const listId = `list-${label.replace(/\W/g, '')}`;
-  const colorOf = (id: string) => lines.find((l) => l.id === id)?.color ?? '#888';
+  const colorOf = (id: string) => lineColor(id, lines.find((l) => l.id === id)?.color);
 
   const matches = useMemo(() => {
     const q = query.trim().toLowerCase();

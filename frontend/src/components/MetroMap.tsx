@@ -1,5 +1,7 @@
-import { useEffect, useMemo } from 'react';
-import { CircleMarker, MapContainer, Pane, Polyline, Popup, TileLayer, Tooltip, useMap } from 'react-leaflet';
+import { memo, useCallback, useEffect, useMemo, useRef } from 'react';
+import { CircleMarker, MapContainer, Pane, Polyline, Popup, Tooltip } from 'react-leaflet';
+import { LitLine, MapFit, NightTiles, TILES } from '../ui/MapBits';
+import { END, NIGHT, SEARCH_COLOR, START, lineColor } from '../ui/theme';
 import type { LatLngBoundsExpression, LatLngExpression } from 'leaflet';
 import type { LegDto, LineDto, StationDto } from '../engine/types';
 import type { TraceState } from './useTracePlayer';
@@ -15,18 +17,38 @@ interface Props {
   onPick: (role: 'from' | 'to', id: string) => void;
 }
 
-// VITE_TILES=off builds a schematic map with no external tile requests (for sandboxed hosts).
-const TILES = import.meta.env.VITE_TILES !== 'off';
+const LINE_STYLE = (id: string, color: string, dim: boolean) => ({ color: lineColor(id, color), weight: 5, opacity: dim ? 0.3 : 0.9, lineCap: 'round' as const, lineJoin: 'round' as const });
 
-const SEARCH = { settled: '#f59e0b', frontier: '#8b5cf6', current: '#111827', tree: '#f59e0b' };
-
-function FitTo({ bounds }: { bounds: LatLngBoundsExpression | null }) {
-  const map = useMap();
-  useEffect(() => {
-    if (bounds) map.flyToBounds(bounds, { padding: [48, 48], duration: 0.6, maxZoom: 14 });
-  }, [bounds, map]);
-  return null;
-}
+/** Memoised: the search replay re-renders the map many times a second, but only a few stations change each time. */
+const LinePath = memo(function LinePath({ id, color, points, dim }: { id: string; color: string; points: [number, number][]; dim: boolean }) {
+  return <Polyline positions={points} pathOptions={LINE_STYLE(id, color, dim)} />;
+});
+const TreeEdge = memo(function TreeEdge({ a, b, c, d }: { a: number; b: number; c: number; d: number }) {
+  return <Polyline positions={[[a, b], [c, d]]} className="grow" interactive={false} pathOptions={{ color: SEARCH_COLOR.settled, weight: 4, opacity: 0.9, lineCap: 'round' }} />;
+});
+const StationMarker = memo(function StationMarker({ s, lines, isEnd, fill, stroke, radius, weight, opacity, onPick }: {
+  s: StationDto; lines: LineDto[]; isEnd: boolean; fill: string; stroke: string; radius: number; weight: number; opacity: number; onPick: Props['onPick'];
+}) {
+  return (
+    <CircleMarker center={[s.lat, s.lng]} radius={radius} pathOptions={{ color: stroke, fillColor: fill, fillOpacity: 1, weight, opacity }}>
+      <Tooltip direction="top" offset={[0, -6]} permanent={isEnd} className={isEnd ? 'tip-end' : ''}>
+        {s.name}{s.interchange ? ' (interchange)' : ''}
+      </Tooltip>
+      <Popup>
+        <div className="popup">
+          <strong>{s.name}</strong>
+          <div className="popup-lines">
+            {s.lines.map((l) => { const ln = lines.find((x) => x.id === l)!; return <span key={l} style={{ background: lineColor(ln.id, ln.color) }}>{ln.name}</span>; })}
+          </div>
+          <div className="popup-actions">
+            <button onClick={() => onPick('from', s.id)}>Start here</button>
+            <button onClick={() => onPick('to', s.id)}>Go here</button>
+          </div>
+        </div>
+      </Popup>
+    </CircleMarker>
+  );
+});
 
 export function MetroMap({ lines, stations, from, to, legs, trace, showRoute, onPick }: Props) {
   const byId = useMemo(() => new Map(stations.map((s) => [s.id, s])), [stations]);
@@ -48,41 +70,34 @@ export function MetroMap({ lines, stations, from, to, legs, trace, showRoute, on
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [legs]);
 
+  // A stable handler, so memoised markers don't re-render when the parent passes a new function.
+  const latest = useRef(onPick);
+  useEffect(() => { latest.current = onPick; });
+  const pick = useCallback<Props['onPick']>((role, id) => latest.current(role, id), []);
+
   const dimLines = (showRoute && !!legs?.length) || !!trace;
 
   return (
     <MapContainer center={[17.42, 78.47]} zoom={12} className={TILES ? 'map' : 'map schematic'} zoomControl={false} preferCanvas={false}>
-      {TILES && <TileLayer
-        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-        url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
-        maxZoom={19}
-      />}
-      <FitTo bounds={routeBounds ?? allBounds} />
+      <NightTiles />
+      <MapFit bounds={routeBounds ?? allBounds} maxZoom={14} />
 
       <Pane name="lines" style={{ zIndex: 410 }}>
         {linePaths.map(({ line, points }) => (
-          <Polyline key={line.id} positions={points}
-            pathOptions={{ color: line.color, weight: 6, opacity: dimLines ? 0.28 : 0.9, lineCap: 'round', lineJoin: 'round' }} />
+          <LinePath key={line.id} id={line.id} color={line.color} points={points} dim={dimLines} />
         ))}
       </Pane>
 
       {trace && (
         <Pane name="search" style={{ zIndex: 420 }}>
-          {trace.treeEdges.map(([a, b], i) => (
-            <Polyline key={i} positions={[pos(a), pos(b)]} pathOptions={{ color: SEARCH.tree, weight: 4, opacity: 0.85, dashArray: '2 6' }} />
-          ))}
+          {trace.treeEdges.map(([a, b], i) => { const p = byId.get(a)!, q = byId.get(b)!; return <TreeEdge key={i} a={p.lat} b={p.lng} c={q.lat} d={q.lng} />; })}
         </Pane>
       )}
 
       {showRoute && legs && (
         <Pane name="route" style={{ zIndex: 430 }}>
           {legs.map((leg, i) => (
-            <Polyline key={`c${i}`} positions={leg.stations.map((s) => pos(s.id))}
-              pathOptions={{ color: '#ffffff', weight: 14, opacity: 1, lineCap: 'round', lineJoin: 'round' }} />
-          ))}
-          {legs.map((leg, i) => (
-            <Polyline key={`r${i}`} positions={leg.stations.map((s) => pos(s.id))}
-              pathOptions={{ color: leg.color, weight: 8, opacity: 1, lineCap: 'round', lineJoin: 'round' }} />
+            <LitLine key={`${from}-${to}-${i}-${leg.line}-${leg.stations.length}`} positions={leg.stations.map((s) => pos(s.id))} color={lineColor(leg.line, leg.color)} delay={i * 320} />
           ))}
         </Pane>
       )}
@@ -94,32 +109,16 @@ export function MetroMap({ lines, stations, from, to, legs, trace, showRoute, on
           const frontier = trace?.frontierStations.has(s.id);
           const current = trace?.current === s.id;
           const onRoute = showRoute && routeIds.has(s.id);
-          const lineColor = lines.find((l) => l.id === s.lines[0])?.color ?? '#555';
-          let fill = '#ffffff', stroke = s.interchange ? '#1f2937' : lineColor, radius = s.interchange ? 6.5 : 4.5, weight = 2.5;
+          const own = lineColor(s.lines[0]);
+          let fill: string = NIGHT, stroke = s.interchange ? '#ffffff' : own, radius = s.interchange ? 6.5 : 4.5, weight = 2.5;
           if (onRoute) { radius += 1; }
-          if (frontier) { fill = SEARCH.frontier; stroke = '#ede9fe'; radius = 7; weight = 3; }
-          if (settled) { fill = SEARCH.settled; stroke = '#78350f'; radius = 6.5; }
-          if (current) { fill = SEARCH.current; stroke = '#fbbf24'; radius = 9; weight = 4; }
-          if (isEnd) { fill = s.id === from ? '#059669' : '#dc2626'; stroke = '#ffffff'; radius = 10; weight = 3.5; }
+          if (frontier) { fill = SEARCH_COLOR.frontier; stroke = NIGHT; radius = 7; weight = 3; }
+          if (settled) { fill = SEARCH_COLOR.settled; stroke = NIGHT; radius = 6.5; }
+          if (current) { fill = SEARCH_COLOR.current; stroke = SEARCH_COLOR.settled; radius = 9; weight = 4; }
+          if (isEnd) { fill = s.id === from ? START : END; stroke = NIGHT; radius = 10; weight = 3.5; }
           return (
-            <CircleMarker key={s.id} center={[s.lat, s.lng]} radius={radius}
-              pathOptions={{ color: stroke, fillColor: fill, fillOpacity: 1, weight, opacity: !dimLines || onRoute || isEnd || settled || frontier || s.interchange ? 1 : 0.55 }}>
-              <Tooltip direction="top" offset={[0, -6]} permanent={isEnd} className={isEnd ? 'tip-end' : ''}>
-                {s.name}{s.interchange ? ' ⇄' : ''}
-              </Tooltip>
-              <Popup>
-                <div className="popup">
-                  <strong>{s.name}</strong>
-                  <div className="popup-lines">
-                    {s.lines.map((l) => { const ln = lines.find((x) => x.id === l)!; return <span key={l} style={{ background: ln.color }}>{ln.name}</span>; })}
-                  </div>
-                  <div className="popup-actions">
-                    <button onClick={() => onPick('from', s.id)}>Start here</button>
-                    <button onClick={() => onPick('to', s.id)}>Go here</button>
-                  </div>
-                </div>
-              </Popup>
-            </CircleMarker>
+            <StationMarker key={s.id} s={s} lines={lines} isEnd={isEnd} fill={fill} stroke={stroke} radius={radius} weight={weight} onPick={pick}
+              opacity={!dimLines || onRoute || isEnd || settled || frontier || s.interchange ? 1 : 0.55} />
           );
         })}
       </Pane>
