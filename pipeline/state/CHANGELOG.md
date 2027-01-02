@@ -221,3 +221,8 @@ Written by the daily refresh workflow. Newest entries at the bottom.
 - osm-places: new data published (version ? → ?)
 - osm-hangouts: new data published (version ? → ?)
 - osm-entertainment-names: new data published (version ? → ?)
+
+## 2027-01-02
+- osm-places: new data published (version ? → ?)
+- osm-hangouts: new data published (version ? → ?)
+- osm-entertainment-names: new data published (version ? → ?)
